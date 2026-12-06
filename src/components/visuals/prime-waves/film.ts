@@ -14,7 +14,7 @@ type TextStyle = { size: number; color: string; alpha: number; align?: CanvasTex
 // A drawing placed on the frame: its box in pixels and the part of its plane it shows.
 type Placed = { left: number; top: number; width: number; height: number; view: View };
 
-type DrawnMap = { data: MapData; bands: { bottom: number; top: number; path: Path2D }[]; rings: Path2D };
+type DrawnMap = { zeros: Complex[]; bands: { bottom: number; top: number; path: Path2D }[]; rings: Path2D };
 
 // The single wave's own scale: counts above and below the line.
 const WAVE_RANGE = 3.4;
@@ -119,7 +119,7 @@ export class PrimeFilm {
 
   addMap(data: MapData): void {
     this.maps.set(data.id, {
-      data,
+      zeros: data.zeros,
       bands: data.bands.map((band) => ({ bottom: band.bottom, top: band.top, path: linesPath(band) })),
       rings: linesPath(data.rings),
     });
@@ -920,7 +920,7 @@ export class PrimeFilm {
     }
     this.context.restore();
 
-    for (const zero of this.maps.get('minus-four')?.data.zeros ?? []) {
+    for (const zero of this.maps.get('minus-four')?.zeros ?? []) {
       if (zero.im < placed.view.bottom || zero.im > placed.view.top) continue;
 
       this.dot(x(zero.re), y(zero.im), 3, blue, shown);

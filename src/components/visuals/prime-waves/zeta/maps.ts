@@ -8,7 +8,6 @@ export type Band = Lines & { bottom: number; top: number };
 
 export type MapData = {
   id: MapId;
-  grid: Grid;
   bands: Band[];
   // Size lines where |L| is small, rings closing in on each zero: there 1/L is large.
   rings: Lines;
@@ -137,7 +136,6 @@ export function computeMap(id: MapId): MapData {
 
   return {
     id,
-    grid: plan.grid,
     bands: bandsOf(plan.grid, phaseLines(plan.grid, values, plan.directions)),
     rings: plan.rings ? sizeLines(plan.grid, values, RING_LEVELS) : pack([]),
     zeros: plan.zeros ? findZeros(plan.grid, values, evaluate) : [],
