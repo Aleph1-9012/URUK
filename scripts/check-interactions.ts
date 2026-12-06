@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { checkArticleFormulas } from './check-article-formulas';
 import { checkConeArrival } from './check-cone-arrival';
+import { checkMenuAccess } from './check-menu-access';
 import { checkPageNavigation } from './check-navigation';
 import { checkSkipLink } from './check-skip-link';
 import { checkSources } from './check-sources';
@@ -1013,6 +1014,7 @@ await withSiteBrowser(async (browser, origin) => {
   const routes = await filmRoutes();
 
   assert.ok(routes.length > 0, 'Build the site before running interaction checks.');
+  await checkMenuAccess(browser, origin);
   await checkSkipLink(browser, origin);
   await checkInitialLayout(browser, origin);
   await checkFilmFirstPaint(browser, origin);

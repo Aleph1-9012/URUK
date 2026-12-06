@@ -52,6 +52,7 @@ class UrukMenu extends HTMLElement {
     markKeyboardFocus(input, signal);
 
     const buttons = this.querySelectorAll<HTMLButtonElement>('[data-filter]');
+    const liveStatus = this.querySelector<HTMLElement>('[data-result-status]');
     const cards = roll.cards.map(({ dataset: { family, topic, title, paperTitle, status } }) => ({
       indexRow: this.querySelector<HTMLElement>(`[data-index-family="${family}"]`),
       family: family ?? '',
@@ -61,6 +62,9 @@ class UrukMenu extends HTMLElement {
     const highlights = Array.from(this.querySelectorAll<HTMLElement>('[data-highlight]'), (node) => ({ node, text: node.textContent ?? '' }));
     let highlightedQuery = this.querySelector('[data-highlight] mark') ? undefined : '';
     let state = readSearch(location.search);
+    const availableStatuses = new Set(cards.map(item => item.status));
+    let renderedStatus: typeof state.status | undefined;
+    let pending: number | undefined;
 
     const render = () => {
       input.value = state.query;
@@ -90,10 +94,14 @@ class UrukMenu extends HTMLElement {
         highlightedQuery = query;
       }
 
-      for (const button of buttons) {
-        const filter = button.dataset.filter ?? '';
-        button.setAttribute('aria-pressed', String(filter === state.status));
-        button.disabled = filter !== '' && filter !== state.status && !cards.some((item) => item.status === filter);
+      if (renderedStatus !== state.status) {
+        for (const button of buttons) {
+          const filter = button.dataset.filter ?? '';
+          button.setAttribute('aria-pressed', String(filter === state.status));
+          button.disabled = filter !== '' && filter !== state.status && !availableStatuses.has(filter);
+        }
+
+        renderedStatus = state.status;
       }
 
       const count = families.size;
@@ -114,8 +122,20 @@ class UrukMenu extends HTMLElement {
         description,
         emptyMessage: query ? `No papers on the roll match “${query}”.` : `Nothing on the roll is ${status}.`,
       });
+
+      return description;
     };
-    const update = () => {
+    let description = render();
+
+    const announce = () => {
+      if (liveStatus && liveStatus.textContent !== description) liveStatus.textContent = description;
+    };
+    const cancel = () => {
+      window.clearTimeout(pending);
+      pending = undefined;
+    };
+    const flush = () => {
+      cancel();
       const url = new URL(location.href);
 
       for (const [key, value] of [['q', state.query], ['status', state.status]] as const) {
@@ -126,18 +146,55 @@ class UrukMenu extends HTMLElement {
         }
       }
 
-      history.replaceState(null, '', url);
-      render();
-    };
+      try {
+        if (url.href !== location.href) history.replaceState(null, '', url);
+      } catch {
+        // Some browsers limit history writes. Search still works without them.
+      }
 
-    input.addEventListener('input', () => {
-      state.query = input.value;
-      update();
-    }, { signal });
-    this.querySelector('[data-clear]')?.addEventListener('click', () => {
+      announce();
+    };
+    const flushPending = () => {
+      if (pending !== undefined) flush();
+    };
+    const update = () => {
+      description = render();
+      flush();
+    };
+    const clear = () => {
       state.query = '';
       update();
       input.focus();
+    };
+
+    announce();
+
+    input.addEventListener('input', () => {
+      state.query = input.value;
+      description = render();
+      cancel();
+      pending = window.setTimeout(flush, 250);
+    }, { signal });
+    input.addEventListener('blur', flushPending, { signal });
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || event.isComposing) return;
+
+      event.preventDefault();
+      if (input.value !== '') clear();
+      else input.blur();
+    }, { signal });
+    this.querySelector('[data-clear]')?.addEventListener('click', clear, { signal });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented || event.isComposing) return;
+
+      const target = event.target;
+
+      if (target instanceof HTMLElement && (target.isContentEditable || target.matches('input, textarea, select'))) return;
+
+      event.preventDefault();
+      input.focus();
+      input.closest('.menu-search')?.setAttribute('data-keyboard-focus', '');
     }, { signal });
 
     for (const button of buttons) {
@@ -148,10 +205,13 @@ class UrukMenu extends HTMLElement {
     }
 
     window.addEventListener('popstate', () => {
+      cancel();
       state = readSearch(location.search);
-      render();
+      description = render();
+      announce();
     }, { signal });
-    render();
+    window.addEventListener('pagehide', flushPending, { signal });
+    signal.addEventListener('abort', cancel, { once: true });
   }
 }
 

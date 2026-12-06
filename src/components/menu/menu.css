@@ -8,14 +8,17 @@ uruk-menu { display: block; }
 .menu-search input:focus { outline: none; }
 .menu-search[data-keyboard-focus] { outline: 2px solid var(--blue); outline-offset: 3px; }
 .menu-search input::-webkit-search-cancel-button { display: none; }
-.menu-search button { background: transparent; border: 0; cursor: pointer; display: flex; padding: 0; }
+.menu-search button { background: transparent; border: 0; cursor: pointer; display: flex; margin: -10px; padding: 10px; }
 .menu-icon { align-items: center; display: inline-flex; flex: none; height: 12px; justify-content: center; width: 12px; }
 .menu-icon--search { height: 16px; width: 16px; }
 .menu-icon svg { max-height: 12px; max-width: 12px; }
 
 .menu-filters { align-items: center; display: flex; flex-wrap: wrap; font: var(--control-font-size)/1.2 var(--font-special-elite); gap: 0 22px; letter-spacing: .04em; margin-left: auto; min-height: 28px; padding-top: 4px; text-transform: uppercase; }
 .menu-filters > span { color: var(--muted); }
-.menu-filters button { align-items: center; background: transparent; border: 0; color: var(--ink); cursor: pointer; display: flex; font: inherit; gap: 8px; letter-spacing: inherit; padding: 4px 0; text-transform: inherit; }
+.menu-filters button { align-items: center; background: transparent; border: 0; color: var(--ink); cursor: pointer; display: flex; font: inherit; gap: 8px; letter-spacing: inherit; margin-inline: -8px; padding: 4px 8px; text-transform: inherit; }
+/* Rows can touch when wrapped. Only expand into the horizontal gap. */
+.menu-filters button.case-link::before { inset: -8px -6px; }
+.menu-filters button.case-link::after { inset: -12px -2px; }
 .menu-filters button[aria-pressed="true"] > :last-child { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
 .menu-filters button:disabled { cursor: default; opacity: .4; }
 .menu-filters button:disabled::before, .menu-filters button:disabled::after { display: none; }
@@ -27,7 +30,7 @@ uruk-menu { display: block; }
 .menu-index h2 { grid-column: 1 / -1; margin-bottom: 8px; }
 .menu-index__row { align-items: baseline; color: var(--ink); display: grid; font: var(--label-font-size)/1.2 var(--font-special-elite); grid-column: 1 / -1; grid-template-columns: subgrid; padding: 9px 0; }
 .menu-index__label { align-items: baseline; display: flex; gap: 16px; min-width: 0; }
-.menu-index__number { color: var(--muted); flex: none; width: 40px; }
+.menu-index__number { color: var(--muted); flex: none; font-variant-numeric: tabular-nums; width: 40px; }
 .menu-index__title { font: italic 1.25rem/1.35 var(--font-alegreya); min-width: 0; overflow-wrap: anywhere; }
 /* An empty box sits on the baseline by its bottom edge, so the leader runs along the foot of the title. It takes only
    the room a title leaves, so a title that wraps has no stub after its first line. */
