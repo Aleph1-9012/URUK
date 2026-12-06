@@ -38,8 +38,9 @@ async function buildConeData() {
     ...files.filter((file) => file.endsWith('.lz4')).map(wrapPack),
   ]);
   const entryAsset = versionAsset(entry);
-  const assets = new Map([entryAsset, versionAsset(rebuild), ...packs.map(versionAsset)]);
-  const manifest = Object.fromEntries(Array.from(assets, ([name, { version }]) => [name, version]));
+  const arrivalAssets = [versionAsset(rebuild), ...packs.map(versionAsset)];
+  const assets = new Map([entryAsset, ...arrivalAssets]);
+  const manifest = Object.fromEntries(arrivalAssets.map(([name, { version }]) => [name, version]));
   const entryUrl = `/cone-data/${entryAsset[1].version}/entry.js`;
 
   return { entryUrl, manifest, assets };

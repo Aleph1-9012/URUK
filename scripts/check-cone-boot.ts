@@ -19,16 +19,18 @@ async function inspect(dist: string) {
 
   const attribute = /\bdata-cone-assets="([^"]+)"/.exec(boot[1])?.[1];
   assert.ok(attribute, 'The boot has a manifest');
-  const { head, ...versions }: Record<string, string> = JSON.parse(attribute.replace(/&quot;|&#34;|&#x22;/gi, '"'));
+  const { head, ...arrivalVersions }: Record<string, string> = JSON.parse(attribute.replace(/&quot;|&#34;|&#x22;/gi, '"'));
   assert.ok(head && /^\/_astro\/head\.[\w-]+\.js$/.test(head), 'The manifest refers to the hashed opener');
   await readFile(join(dist, head));
 
   const files = await readdir(join(dist, 'cone-data'), { recursive: true });
   const emitted = files.filter(file => file.endsWith('.js')).sort();
+  const entry = /<script\b[^>]*\bsrc="\/cone-data\/([0-9a-f]{20})\/entry\.js"/.exec(html)?.[1];
+  assert.ok(entry, 'The cover loads the versioned entry script');
+  const versions: Record<string, string> = { ...arrivalVersions, entry };
   const expected = Object.entries(versions).map(([name, version]) => `${version}/${name}.js`).sort();
-  assert.ok(versions.entry && versions.rebuild && versions[pack]);
+  assert.ok(versions.rebuild && versions[pack]);
   assert.deepEqual(emitted, expected);
-  assert.ok(html.includes(`src="/cone-data/${versions.entry}/entry.js"`));
 
   for (const file of emitted) {
     const [version] = file.split('/');
