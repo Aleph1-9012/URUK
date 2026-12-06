@@ -40,8 +40,10 @@ function journey(event: Event) {
 
 const atlas = cover?.querySelector<HTMLImageElement>('[data-cone-atlas]');
 let source: ReturnType<typeof installSource> | undefined;
+let sharedPrefetch: ((url: string) => void) | undefined;
 let pending: {url:URL;name:string} | undefined;
 let pressing = false;
+let pendingTimer = 0;
 let corner: HTMLCanvasElement | undefined;
 function refresh() {
   if (pressing || !cover || !atlas) return;
@@ -64,16 +66,26 @@ if (window.ResizeObserver) {
 }
 function show() { if (corner) corner.style.visibility = 'visible'; }
 function hide() { if (corner) corner.style.visibility = 'hidden'; }
+function reset() {
+  clearTimeout(pendingTimer);
+  pressing = false;
+  pending = undefined;
+  pointer = undefined;
+  hide();
+}
 window.urukConeEntry={
-  show,hide,arrivalScripts,
-  install(controller) {
+  show,hide,reset,arrivalScripts,
+  install(controller, prefetch) {
     source=controller;
+    sharedPrefetch=prefetch;
     if (pending) {
+      clearTimeout(pendingTimer);
       const {url,name}=pending;pending=undefined;source.close(url,name);
     }
   }
 };
-window.addEventListener('pageshow',event=>{if(event.persisted){pressing=false;pending=undefined;hide();}});
+window.addEventListener('pagehide', () => clearTimeout(pendingTimer));
+window.addEventListener('pageshow',event=>{if(event.persisted) reset();});
 function decision(owner: string, reason: string) {
   if (cover?.dataset.coneDebug==='true') console.info('[cone] ' + owner + ': ' + reason);
 }
@@ -93,6 +105,57 @@ function preloadArrivalScripts(): void {
   }
 }
 
+const prefetchedPages = new Set<string>();
+
+function prefetchPage(url: URL): void {
+  const network: Navigator & { connection?: { saveData?: boolean; effectiveType?: string } } = navigator;
+  if (network.connection?.saveData || /2g/.test(network.connection?.effectiveType ?? '')) return;
+
+  const destination = new URL(url);
+  destination.hash = '';
+  const href = destination.href;
+  if (prefetchedPages.has(href)) return;
+  prefetchedPages.add(href);
+
+  for (const existing of document.head.querySelectorAll<HTMLLinkElement>('link[rel~="prefetch"][href]')) {
+    const target = new URL(existing.href);
+    target.hash = '';
+    if (target.href === href) return;
+  }
+
+  // A pointer or keyboard focus can still have Astro's delayed hover prefetch
+  // queued. Use its public API once loaded so both paths share that cache.
+  if (sharedPrefetch) {
+    sharedPrefetch(href);
+    return;
+  }
+
+  const link = document.createElement('link');
+  if (link.relList?.supports?.('prefetch')) {
+    link.rel = 'prefetch';
+    link.href = href;
+    document.head.append(link);
+    return;
+  }
+
+  void fetch(href, { credentials: 'same-origin', priority: 'low', headers: { Accept: 'text/html' } })
+    .then(response => response.arrayBuffer()).catch(() => {});
+}
+
+function cancelDeparture() {
+  if (!pressing) return false;
+  if (source) return source.cancel();
+
+  reset();
+  return true;
+}
+
+window.addEventListener('keydown', event => {
+  if (event.key !== 'Escape') return;
+  if (cancelDeparture()) event.preventDefault();
+  else if (pointer) cancelPress();
+});
+
 window.addEventListener('click', event => {
   if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.altKey || event.shiftKey || event.metaKey) {
     if (event.target instanceof Element && event.target.closest('a[href]')) decision('native','modified or already handled');
@@ -100,6 +163,14 @@ window.addEventListener('click', event => {
   }
   const route = journey(event);
   if (!route) { if (event.target instanceof Element && event.target.closest('a[href]')) decision('native', 'outside page routes'); return; }
+  if (pressing || root.dataset.countStage === 'closing' || root.dataset.countStage === 'covered') {
+    event.preventDefault();
+    if (source) source.abandon();
+    else reset();
+    document.dispatchEvent(new Event('uruk:count-cancel'));
+    location.assign(route.url.href);
+    return;
+  }
   if (root.dataset.countStage || root.dataset.coneStage === 'pressing' || root.dataset.coneStage === 'covered') {
     event.preventDefault();
     return;
@@ -108,15 +179,26 @@ window.addEventListener('click', event => {
   if (route.owner === 'count') {
     source?.releaseForCount();
     const request = new CustomEvent('uruk:count-link', { cancelable: true, detail: route.url });
-    if (!document.dispatchEvent(request)) {event.preventDefault();decision('count','result journey');}
+    if (!document.dispatchEvent(request)) {
+      event.preventDefault();
+      prefetchPage(route.url);
+      decision('count','result journey');
+    }
   } else {
     event.preventDefault();
+    prefetchPage(route.url);
     decision('wall',source?.ready()?'warm':'cold');
     if (pressing) return;
     pressing=true;show();
     preloadArrivalScripts();
     if (source) source.close(route.url,route.name);
-    else pending={url:route.url,name:route.name};
+    else {
+      pending={url:route.url,name:route.name};
+      pendingTimer=window.setTimeout(() => {
+        reset();
+        location.assign(route.url.href);
+      },2500);
+    }
   }
 });
 

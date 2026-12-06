@@ -3,7 +3,8 @@ import type { installSource } from './source';
 export interface ConeEntry {
   show(): void;
   hide(): void;
-  install(source: ReturnType<typeof installSource>): void;
+  reset(): void;
+  install(source: ReturnType<typeof installSource>, prefetch: (url: string) => void): void;
   arrivalScripts(): string[];
 }
 

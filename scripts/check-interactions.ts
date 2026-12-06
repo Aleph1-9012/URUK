@@ -7,6 +7,7 @@ import { checkPageNavigation } from './check-navigation';
 import { checkSkipLink } from './check-skip-link';
 import { checkSources } from './check-sources';
 import { checkStandardMapSafety } from './check-standard-map-safety';
+import { checkTransitionRobustness } from './check-transition-robustness';
 import type { Browser, Page } from 'playwright-core';
 import { filmRoutes, waitForNumerics, withSiteBrowser } from './site-browser';
 
@@ -1070,6 +1071,7 @@ await withSiteBrowser(async (browser, origin) => {
 });
 
 await withSiteBrowser(async (browser, origin) => {
+  await checkTransitionRobustness(browser, origin);
   await checkPageNavigation(browser, origin);
   await checkConeArrival(browser, origin);
 }, true);

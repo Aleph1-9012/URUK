@@ -55,6 +55,9 @@ export function installSource(face: HTMLCanvasElement, atlas: HTMLImageElement, 
   let lastPresented = -1;
   let frame = 0;
   let resizeTimer = 0;
+  let departureTimer = 0;
+  let assigned = false;
+  let retries = 0;
   let entryDone = false;
   let visible = true;
   let view = '';
@@ -73,6 +76,7 @@ export function installSource(face: HTMLCanvasElement, atlas: HTMLImageElement, 
 
   function reset(keepFace = false) {
     clearTimeout(resizeTimer);
+    clearTimeout(departureTimer);
     cancelAnimationFrame(frame);
     entry.hide();
     job?.abort();
@@ -92,6 +96,8 @@ export function installSource(face: HTMLCanvasElement, atlas: HTMLImageElement, 
       discard();
     }
     active = undefined;
+    assigned = false;
+    retries = 0;
   }
 
   async function prepare(signal: AbortSignal) {
@@ -158,7 +164,7 @@ export function installSource(face: HTMLCanvasElement, atlas: HTMLImageElement, 
   }
 
   function start(directed = false) {
-    if (pending || !visible || (!entryDone && !directed)) return;
+    if (pending || !visible || assigned || retries > 2 || (!entryDone && !directed)) return;
     const controller = new AbortController();
     job = controller;
     view = dimensions();
@@ -169,7 +175,10 @@ export function installSource(face: HTMLCanvasElement, atlas: HTMLImageElement, 
         pending = undefined;
         worker?.terminate();
         worker = undefined;
-        if (active) resizeTimer = window.setTimeout(() => start(true), 32);
+        if (active && !assigned) {
+          if (retries++ < 2) resizeTimer = window.setTimeout(() => start(true), 32);
+          else fallback(active);
+        }
       }
     });
   }
@@ -180,11 +189,34 @@ export function installSource(face: HTMLCanvasElement, atlas: HTMLImageElement, 
       worker?.terminate();
       warm = undefined;
       pending = undefined;
-      start(true);
+      if (!assigned) {
+        if (retries++ < 2) start(true);
+        else fallback(active);
+      }
     } else {
+      const attempts = retries + 1;
       reset();
-      resizeTimer = window.setTimeout(() => start(), 100);
+      retries = attempts;
+      if (retries <= 2) resizeTimer = window.setTimeout(() => start(), 100);
     }
+  }
+
+  function abandon() {
+    reset();
+    entry.reset();
+  }
+
+  function assign(destination: string) {
+    assigned = true;
+    clearTimeout(departureTimer);
+    departureTimer = window.setTimeout(abandon, 15000);
+    location.assign(destination);
+  }
+
+  function fallback(url: URL) {
+    reset();
+    active = url;
+    assign(url.href);
   }
 
   function close(url: URL, name: string) {
@@ -192,6 +224,11 @@ export function installSource(face: HTMLCanvasElement, atlas: HTMLImageElement, 
     root.toggleAttribute('data-cone-overlay-scrollbar', root.clientWidth === innerWidth);
     entry.show();
     active = url;
+    retries = 0;
+    departureTimer = window.setTimeout(() => {
+      // A worker that cannot finish must not keep the reader on this page.
+      fallback(url);
+    }, 10000);
     lastPresented = -1;
     const duration = phone.matches ? 435 : 900;
     let startTime: number | undefined;
@@ -234,7 +271,7 @@ export function installSource(face: HTMLCanvasElement, atlas: HTMLImageElement, 
       if (progress<1 || lastPresented<47) { frame=requestAnimationFrame(tick); return; }
       primer?.remove();primer=undefined;
       root.dataset.coneStage='covered';
-      frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>{if(active)location.assign(destination);});});
+      frame=requestAnimationFrame(()=>{frame=requestAnimationFrame(()=>{if(active)assign(destination);});});
     }
     // Present the already printed first heads before mounting the viewport canvas.
     frame=requestAnimationFrame(first => {
@@ -252,7 +289,10 @@ export function installSource(face: HTMLCanvasElement, atlas: HTMLImageElement, 
   }
 
   function invalidate() {
-    if (view && dimensions() !== view && !active) restart();
+    if (view && dimensions() !== view && !active) {
+      reset();
+      resizeTimer = window.setTimeout(() => start(), 100);
+    }
   }
 
   function warmArrival() {
@@ -289,5 +329,15 @@ export function installSource(face: HTMLCanvasElement, atlas: HTMLImageElement, 
     // The press worker and its assets are needed before the arrival scripts.
     void pending?.then(() => whenIdle(warmArrival));
   });
-  return { close, invalidate, interest: () => start(true), releaseForCount: () => reset(), ready: () => Boolean(warm) };
+  return {
+    close, invalidate, abandon,
+    cancel: () => {
+      if (!active || assigned) return false;
+      abandon();
+      return true;
+    },
+    interest: () => start(true),
+    releaseForCount: () => reset(),
+    ready: () => Boolean(warm),
+  };
 }

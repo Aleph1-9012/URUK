@@ -23,9 +23,17 @@ const arrivalVariables = arrival === undefined
     const resultsPath = /^\/results(?:\/(\d{3}))?\/?$/;
     const current = resultsPath.exec(location.pathname);
     let navigationTimeout;
+    let departure = 0;
 
     function clearCount() {
       delete root.dataset.countStage;
+    }
+
+    function cancelDeparture() {
+      departure++;
+      window.clearTimeout(navigationTimeout);
+      try { sessionStorage.removeItem(intentKey); } catch {}
+      clearCount();
     }
 
     function takeArrivalIntent() {
@@ -65,12 +73,20 @@ const arrivalVariables = arrival === undefined
       document.addEventListener('DOMContentLoaded', open, { once: true });
     }
 
+    window.addEventListener('pagehide', () => window.clearTimeout(navigationTimeout));
     window.addEventListener('pageshow', (event) => {
       if (event.persisted) {
-        window.clearTimeout(navigationTimeout);
-        clearCount();
+        cancelDeparture();
       }
     });
+
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && root.dataset.countStage === 'closing') {
+        event.preventDefault();
+        cancelDeparture();
+      }
+    });
+    document.addEventListener('uruk:count-cancel', cancelDeparture);
 
     document.addEventListener('uruk:count-link', (event) => {
       if (!current || reducedMotion.matches || !(event instanceof CustomEvent) || !(event.detail instanceof URL)) return;
@@ -92,14 +108,15 @@ const arrivalVariables = arrival === undefined
       }
 
       event.preventDefault();
+      const attempt = ++departure;
       root.dataset.countStage = 'closing';
       afterCountMotion(() => {
-        if (root.dataset.countStage !== 'closing') return;
+        if (attempt !== departure || root.dataset.countStage !== 'closing') return;
 
         root.dataset.countStage = 'covered';
-        location.assign(destination.href);
         // A cancelled or stalled navigation must give the current page back to the reader.
-        navigationTimeout = window.setTimeout(clearCount, 15000);
+        navigationTimeout = window.setTimeout(cancelDeparture, 15000);
+        location.assign(destination.href);
       });
     });
   })();
