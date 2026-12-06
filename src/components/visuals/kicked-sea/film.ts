@@ -6,8 +6,6 @@ import { PointRaster, type Colors } from './drawing';
 import { drawInset, drawIslandInset, drawMap, sweepSample } from './torus';
 import { drawPanels } from './panels';
 
-export { filmLayout } from './layout';
-
 export class KickedSeaFilm {
   private width = 1;
   private height = 1;

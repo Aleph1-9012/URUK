@@ -162,7 +162,7 @@ export type StripTrace = {
   visitIndex: number;
 };
 
-export type Statistic = { k: number; meanRate: number; shortfalls: number[]; shareBelow: number; maxGrowthRate: number };
+export type Statistic = { k: number; meanRate: number; shortfalls: number[]; maxGrowthRate: number };
 
 export type FilmData = {
   opening: Samples;
@@ -429,7 +429,6 @@ function statistic(k: number): Statistic {
   const base = ceiling(k);
   const steps = SHORTFALL_STEPS[3];
   let rateSum = 0;
-  let below = 0;
   let maxGrowthRate = 0;
 
   for (let orbit = 0; orbit < STATISTIC_STARTS; orbit++) {
@@ -450,16 +449,11 @@ function statistic(k: number): Statistic {
         index++;
       }
 
-      if (n === STATISTIC_STEPS) {
-        const rate = logNorm / n;
-        rateSum += rate;
-
-        if (rate < RATE_THRESHOLD) below++;
-      }
+      if (n === STATISTIC_STEPS) rateSum += logNorm / n;
     }
   }
 
-  return { k, meanRate: rateSum / STATISTIC_STARTS, shortfalls: sums.map((sum) => sum / STATISTIC_STARTS), shareBelow: below / STATISTIC_STARTS, maxGrowthRate };
+  return { k, meanRate: rateSum / STATISTIC_STARTS, shortfalls: sums.map((sum) => sum / STATISTIC_STARTS), maxGrowthRate };
 }
 
 export function computeFilmData(): FilmData {

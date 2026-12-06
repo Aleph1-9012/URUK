@@ -282,10 +282,24 @@ export function insetSource(map: Box, data: Pick<FilmData['inset'], 'box'>): Box
   };
 }
 
+function insetPosition(layout: Layout, source: Box, destination: Box, progress: number): Box {
+  if (!layout.tall) return interpolateBox(source, destination, progress);
+
+  const outOfMap = { x: layout.width - 11, y: source.y, w: 7, h: 7 };
+  if (progress < .28) return interpolateBox(source, outOfMap, progress / .28);
+
+  const belowDial = { ...outOfMap, y: destination.y };
+  if (progress < .60) return interpolateBox(outOfMap, belowDial, (progress - .28) / .32);
+
+  return interpolateBox(belowDial, destination, (progress - .60) / .40);
+}
+
 export function drawInset(pen: CanvasRenderingContext2D, layout: Layout, data: FilmData['inset'], time: number, colors: Colors, raster: PointRaster): void {
   const source = insetSource(layout.map, data);
   const chart = layout.chart;
   const show = smooth(time, 42000, 43700) * (1 - smooth(time, 48500, 49200));
+  if (show < .01) return;
+
   const size = Math.min(chart.w * (layout.tall ? .45 : .84), Math.max(20, chart.h - (layout.tall ? 14 : 68)));
   const destination: Box = {
     x: chart.x + (layout.tall ? 14 : (chart.w - size) / 2),
@@ -293,15 +307,7 @@ export function drawInset(pen: CanvasRenderingContext2D, layout: Layout, data: F
     w: size,
     h: size,
   };
-  const outOfMap = { x: layout.width - 11, y: source.y, w: 7, h: 7 };
-  const belowDial = { ...outOfMap, y: destination.y };
-  const box = layout.tall
-    ? show < .28 ? interpolateBox(source, outOfMap, show / .28)
-      : show < .60 ? interpolateBox(outOfMap, belowDial, (show - .28) / .32)
-      : interpolateBox(belowDial, destination, (show - .60) / .40)
-    : interpolateBox(source, destination, show);
-
-  if (show < .01) return;
+  const box = insetPosition(layout, source, destination, show);
 
   pen.fillStyle = colors.paper;
   pen.fillRect(box.x, box.y, box.w, box.h);
@@ -325,6 +331,8 @@ export function drawIslandInset(pen: CanvasRenderingContext2D, layout: Layout, d
   const source = insetSource(layout.map, data);
   const chart = layout.chart;
   const show = smooth(time, 22500, 24000) * (1 - smooth(time, 28000, 29000));
+  if (show < .01) return;
+
   const size = Math.min(chart.w * (layout.tall ? .45 : .94), chart.h - (layout.tall ? 16 : 48));
   const destination: Box = {
     x: chart.x + (layout.tall ? 14 : (chart.w - size) / 2),
@@ -332,15 +340,7 @@ export function drawIslandInset(pen: CanvasRenderingContext2D, layout: Layout, d
     w: size,
     h: size,
   };
-  const outOfMap = { x: layout.width - 11, y: source.y, w: 7, h: 7 };
-  const belowDial = { ...outOfMap, y: destination.y };
-  const box = layout.tall
-    ? show < .28 ? interpolateBox(source, outOfMap, show / .28)
-      : show < .60 ? interpolateBox(outOfMap, belowDial, (show - .28) / .32)
-      : interpolateBox(belowDial, destination, (show - .60) / .40)
-    : interpolateBox(source, destination, show);
-
-  if (show < .01) return;
+  const box = insetPosition(layout, source, destination, show);
 
   pen.fillStyle = colors.paper;
   pen.fillRect(box.x, box.y, box.w, box.h);

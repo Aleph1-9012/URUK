@@ -142,9 +142,7 @@ function rulerBox(layout: Layout, time: number, carry: number): Box {
   return interpolateBox(inPanel, { x: plot.x, y: bottom(plot), w: plot.w, h: 0 }, carry);
 }
 
-export function drawPendulum(pen: CanvasRenderingContext2D, layout: Layout, data: FilmData, time: number, colors: Colors, place: FilmLabels['place']): void {
-  if (time >= 12200) return;
-
+function drawPendulum(pen: CanvasRenderingContext2D, layout: Layout, data: FilmData, time: number, colors: Colors, place: FilmLabels['place']): void {
   const move = smooth(time, 10500, 12200);
   const sketch = openingPendulum(layout, data, Math.min(time, 10250));
   const ruler = rulerBox(layout, time, 0);
