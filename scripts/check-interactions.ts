@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { checkArticleFormulas } from './check-article-formulas';
 import { checkConeArrival } from './check-cone-arrival';
 import { checkPageNavigation } from './check-navigation';
+import { checkSkipLink } from './check-skip-link';
 import { checkSources } from './check-sources';
 import type { Browser, Page } from 'playwright-core';
 import { filmRoutes, waitForNumerics, withSiteBrowser } from './site-browser';
@@ -1012,6 +1013,7 @@ await withSiteBrowser(async (browser, origin) => {
   const routes = await filmRoutes();
 
   assert.ok(routes.length > 0, 'Build the site before running interaction checks.');
+  await checkSkipLink(browser, origin);
   await checkInitialLayout(browser, origin);
   await checkFilmFirstPaint(browser, origin);
   await checkRollOpening(browser, origin);

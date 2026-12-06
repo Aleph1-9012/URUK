@@ -63,6 +63,23 @@ textarea {
   width: 1px;
 }
 
+.skip-link:focus-visible {
+  background: var(--paper);
+  clip-path: none;
+  color: var(--ink);
+  height: auto;
+  inset: 12px auto auto 12px;
+  margin: 0;
+  padding: 8px 16px;
+  position: fixed;
+  width: auto;
+  z-index: 120;
+}
+
+#main[tabindex="-1"]:focus {
+  outline: none;
+}
+
 [hidden] {
   display: none !important;
 }

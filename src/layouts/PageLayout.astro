@@ -31,7 +31,7 @@ const PageTag = showSearch ? 'uruk-menu' : 'div';
     <TextureField />
     <div class:list={['page-layout__opening', { 'page-layout__opening--menu': showSearch }]}>
       <Header active={active} showSearch={showSearch}><slot name="search" slot="search" /></Header>
-      <main class="page-layout__main">
+      <main class="page-layout__main" id="main" tabindex="-1">
         <slot />
       </main>
     </div>
