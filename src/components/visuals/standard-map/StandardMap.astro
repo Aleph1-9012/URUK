@@ -12,6 +12,7 @@ import { describeK, formatK } from './labels';
     <div class="plate__figure" data-map-figure>
       <canvas role="img" aria-label={`Orbits of the standard map at k = ${formatK(K_START)}.`} data-map-canvas></canvas>
       <PlateLoader />
+      <p class="plate__load-error" role="status">The orbits could not load.</p>
       <noscript><p class="plate__no-script">This plate is drawn by JavaScript, which is turned off in this browser.</p></noscript>
     </div>
     <SliderControl min={K_MIN} max={K_MAX} value={K_START} label="Kick strength k" valueText={describeK(K_START)}>
@@ -25,3 +26,8 @@ import { describeK, formatK } from './labels';
 <script>
   import './element';
 </script>
+
+<style>
+  :global(uruk-standard-map [data-plate-loader][hidden]) { display: none; }
+  :global(uruk-standard-map[data-numerics-error] [data-plate-controls]) { opacity: 0.35; }
+</style>

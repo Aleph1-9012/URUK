@@ -6,6 +6,7 @@ import { checkMenuAccess } from './check-menu-access';
 import { checkPageNavigation } from './check-navigation';
 import { checkSkipLink } from './check-skip-link';
 import { checkSources } from './check-sources';
+import { checkStandardMapSafety } from './check-standard-map-safety';
 import type { Browser, Page } from 'playwright-core';
 import { filmRoutes, waitForNumerics, withSiteBrowser } from './site-browser';
 
@@ -1018,6 +1019,7 @@ await withSiteBrowser(async (browser, origin) => {
   await checkMenuAccess(browser, origin);
   await checkSkipLink(browser, origin);
   await checkFilmShortcuts(browser, origin);
+  await checkStandardMapSafety(browser, origin);
   await checkInitialLayout(browser, origin);
   await checkFilmFirstPaint(browser, origin);
   await checkRollOpening(browser, origin);
