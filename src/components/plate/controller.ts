@@ -46,6 +46,7 @@ export function defineFilm(name: string, timeline: FilmTimeline, setup: (film: F
       let rangeTick = -1;
       let second = -1;
       let player: Player | undefined;
+      let resizeFrame: number | undefined;
 
       const drawing = setup({ root, canvas, context, signal, redraw: present });
 
@@ -112,9 +113,18 @@ export function defineFilm(name: string, timeline: FilmTimeline, setup: (film: F
         present();
       }
 
+      function scheduleResize(): void {
+        if (signal.aborted || resizeFrame !== undefined) return;
+
+        resizeFrame = requestAnimationFrame(() => {
+          resizeFrame = undefined;
+          resize();
+        });
+      }
+
       function watchDensity(): void {
         matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => {
-          resize();
+          scheduleResize();
           watchDensity();
         }, { once: true, signal });
       }
@@ -172,7 +182,7 @@ export function defineFilm(name: string, timeline: FilmTimeline, setup: (film: F
         event.preventDefault();
       }, { signal });
       motion.addEventListener('change', present, { signal });
-      const observer = new ResizeObserver(resize);
+      const observer = new ResizeObserver(scheduleResize);
       observer.observe(canvas);
       watchDensity();
       resize();
@@ -180,12 +190,11 @@ export function defineFilm(name: string, timeline: FilmTimeline, setup: (film: F
         player?.destroy();
         observer.disconnect();
         events.abort();
+        if (resizeFrame !== undefined) cancelAnimationFrame(resizeFrame);
         this.removeAttribute('data-ready');
       };
 
-      void document.fonts.ready.then(() => {
-        if (!signal.aborted) resize();
-      });
+      void document.fonts.ready.then(scheduleResize);
     }
 
     disconnectedCallback(): void {

@@ -19,6 +19,7 @@ const LONGEST_STEP = 100;
 export function createPlayer(root: HTMLElement, options: PlayerOptions): Player {
   const button = root.querySelector<HTMLButtonElement>('[data-play]');
   const label = button?.querySelector('[data-play-label]');
+  const range = root.querySelector('[data-film-range]');
   const viewport = root.querySelector('[data-film-viewport]') ?? root;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const loop = options.loop ?? true;
@@ -108,6 +109,16 @@ export function createPlayer(root: HTMLElement, options: PlayerOptions): Player 
     }
   };
 
+  const onKeydown = (event: KeyboardEvent) => {
+    if (motion.matches || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.target !== button && event.target !== range) return;
+    // A focused native button already handles Space on keyup.
+    if (event.key.toLowerCase() !== 'k' && !(event.key === ' ' && event.target === range)) return;
+
+    event.preventDefault();
+    if (!event.repeat) onClick();
+  };
+
   const onMotionChange = () => {
     if (motion.matches) {
       pause();
@@ -120,6 +131,7 @@ export function createPlayer(root: HTMLElement, options: PlayerOptions): Player 
   });
 
   button?.addEventListener('click', onClick);
+  root.addEventListener('keydown', onKeydown);
   document.addEventListener('visibilitychange', run);
   motion.addEventListener('change', onMotionChange);
   observer.observe(viewport);
@@ -143,6 +155,7 @@ export function createPlayer(root: HTMLElement, options: PlayerOptions): Player 
       pause();
       observer.disconnect();
       button?.removeEventListener('click', onClick);
+      root.removeEventListener('keydown', onKeydown);
       document.removeEventListener('visibilitychange', run);
       motion.removeEventListener('change', onMotionChange);
     },
