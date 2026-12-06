@@ -43,6 +43,7 @@ const hasLabels = labels.length > 0 || Astro.slots.has('labels');
             </div>
           )}
         </div>
+        <slot name="no-script-still" />
         <PlateLoader />
         <p class="plate__load-error" role="status">The film could not load. The transcript is below.</p>
       </div>

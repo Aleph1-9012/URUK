@@ -1,0 +1,10 @@
+uruk-kicked-sea .film-label { font-size: .9375rem; }
+uruk-kicked-sea .ks-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+uruk-kicked-sea .ks-still--tall { display: none; }
+
+@container plate (max-width: 599px) {
+  uruk-kicked-sea .film-stage { aspect-ratio: 4 / 5; }
+  uruk-kicked-sea .film-label { font-size: .8125rem; }
+  uruk-kicked-sea .ks-still--wide { display: none; }
+  uruk-kicked-sea .ks-still--tall { display: block; }
+}

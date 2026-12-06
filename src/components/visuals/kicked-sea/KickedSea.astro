@@ -1,0 +1,42 @@
+---
+import Film from '../../plate/Film.astro';
+import { CUES, SCENES, TIMELINE } from './story';
+import finalTall from './final-tall.png';
+import finalWide from './final-wide.png';
+import './style.css';
+
+const labels = [
+  { id: 'map', tex: String.raw`\begin{aligned}f_k(x,y)&=(x+y+k\sin 2\pi x,\\&\phantom{=(}y+k\sin 2\pi x)\end{aligned}` },
+  { id: 'entropy', tex: String.raw`h_m(f_k)=\int\lambda_+\,dm` },
+  { id: 'growth', tex: String.raw`\begin{gathered}g(i,j)=\log_M\|T_{i,j}\|\\M=2\pi k+4\end{gathered}` },
+];
+---
+
+<Film
+  tag="uruk-kicked-sea"
+  cues={CUES}
+  timeline={TIMELINE}
+  scenes={SCENES}
+  labels={labels}
+  description="Computed trajectories of a kicked pendulum form curves, then a chaotic sea and small islands. Nearby starts, stretching and cancellation, the shortfall against maximal possible growth and the later claimed entropy bound are drawn in sequence. The closing cards report MathVet's machine checks. The full transcript follows."
+  caption="Computed orbits of the kicked pendulum at k = 1.05: the chaotic sea and its islands, two nearby starts pulling apart, stretching and the two strips where it turns, the shortfall against maximal stretching, the later claim of log k growth for astronomically large k, and the three Lean statements accepted by Comparator."
+>
+  <Fragment slot="no-script-still">
+    <noscript>
+      <style is:inline>
+        uruk-kicked-sea .film-subtitles { display: none; }
+      </style>
+      <img class="ks-still ks-still--wide" src={finalWide.src} width={finalWide.width} height={finalWide.height} alt="Closing diagram: the chaotic sea and islands, finite-time growth estimates, the later claimed entropy band, and three reported Comparator acceptances. The status remains unreviewed." />
+      <img class="ks-still ks-still--tall" src={finalTall.src} width={finalTall.width} height={finalTall.height} alt="Closing diagram: the chaotic sea and islands, finite-time growth estimates, the later claimed entropy band, and three reported Comparator acceptances. The status remains unreviewed." />
+    </noscript>
+  </Fragment>
+  <p class="film-method">How the film is made. Orbits, nearby-start distances, stretching, the strips, finite-time growth, and the shortfalls are computed from the standard map modulo one. The speed coordinate is shifted by one half on the drawing to put the two accelerator-mode islands near the middle of the square.</p>
+  <p class="film-method">The sea and island regions use a 72 by 72 grid of finite-time growth rates over 1,000 steps, with a threshold of 0.05. The plotted averages use 2,000 starting points from a fixed seed and the shortfalls run to 1,024 steps. The chart uses the operator norm of products of the derivative in the paper's second-order coordinates, rescaling the product at every step to keep it finite. The reference script follows a single tangent vector, so its growth readings can differ from these operator-norm readings. The region coloured by this computation describes finite-time rates. The theorem concerns the limiting exponents.</p>
+  <p class="film-method">For the selected island orbit, the computed shortfalls at 16, 64, 256 and 1,024 steps are 0.9953, 0.9953, 0.9957 and 0.9988. The magnified island draws 3,000 steps from each of 13 starts in the same map at k = 1.05.</p>
+  <p class="film-method">The pendulum and question marks are schematic. OpenAI gives no value of k₀. The later claimed band beyond the axis break is schematic, since exp(2⁵⁰⁰⁰⁰) is beyond the chart's scale. Slijepčević's preprint [17] claims the bound there. The Lean cards report MathVet's run of Comparator [18].</p>
+  <p class="film-method">The film leaves out KAM theory, Corollary 1.2, the cancellation and bridge theorems, the multiscale contradiction, Duarte's islands theorem, the history of earlier results, uses in physics, Slijepčević's area estimate, MathVet's discussion of the custom entropy definition, and Knill's conjectured bound.</p>
+</Film>
+
+<script>
+  import './element';
+</script>

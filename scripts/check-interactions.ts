@@ -961,6 +961,13 @@ async function checkPlayback(page: Page, origin: string): Promise<void> {
 
 async function checkStandardMap(page: Page, origin: string): Promise<void> {
   await page.goto(`${origin}/results/146/`);
+
+  if (await page.locator('uruk-kicked-sea').count() === 1) {
+    await checkFilm(page);
+
+    return;
+  }
+
   await page.locator('[data-plate-loader]').waitFor({ state: 'detached' });
   const canvas = page.locator('[data-map-canvas]');
   const track = page.getByRole('slider');

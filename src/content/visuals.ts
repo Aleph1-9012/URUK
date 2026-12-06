@@ -3,6 +3,7 @@ export const visualCatalog = [
   { key: 'fraction-nets', component: './fraction-nets/FractionNets.astro' },
   { key: 'catalan-bounds', component: './catalan-bounds/CatalanBounds.astro' },
   { key: 'standard-map', component: './standard-map/StandardMap.astro' },
+  { key: 'kicked-sea', component: './kicked-sea/KickedSea.astro' },
   { key: 'switch-groups', component: './switch-groups/SwitchGroups.astro' },
   { key: 'fraction-rulers', component: './fraction-rulers/FractionRulers.astro' },
   { key: 'unique-rules', component: './unique-rules/UniqueRules.astro' },
