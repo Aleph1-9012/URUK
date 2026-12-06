@@ -6,6 +6,18 @@ import { createTimeline } from '../../plate/timeline';
 
 export type Cue = { at: number; text: string; sources: readonly number[] };
 
+export const CLASSICAL_CUE_START = 68250;
+
+export const AFTER_PAPER_START = 112500;
+
+export const DIRICHLET_CUE_START = 121250;
+
+export const HECKE_CUE_START = 129250;
+
+export const STATUS_CUE_START = 139250;
+
+export const LATTICE_RETURN_START = HECKE_CUE_START + 700;
+
 export const CUES = [
   { at: 0, text: 'Some numbers can’t be split into smaller whole factors: 2, 3, 5, 7, 11, … These are the primes.', sources: [] },
   { at: 7000, text: 'Count them as you go and you get a staircase, $\\pi(x)$: one step up at each prime.', sources: [] },
@@ -16,17 +28,20 @@ export const CUES = [
   { at: 40500, text: 'Each zero adds one wave. With the first hundred, the waves rebuild every step.', sources: [5] },
   { at: 46500, text: 'How far across a zero sits sets how fast its wave grows: like $x^{\\beta}$ for a zero at $\\beta$.', sources: [2, 3] },
   { at: 53000, text: 'If a zero sat further right, its wave would grow faster, and the staircase could stray far from the curve.', sources: [2] },
-  { at: 60500, text: 'Every zero on this map sits at $\\tfrac12$. The Riemann hypothesis says all of them do. Nobody has proved it.', sources: [3, 5] },
-  { at: 67500, text: 'Proved before: no zero on the edge at 1 (1896), then a sliver beside it that thins with height. No fixed fence.', sources: [2, 4] },
+  { at: 60500, text: 'Every zero on this map sits at $\\tfrac12$. The Riemann hypothesis says all of them do. When this paper appeared, nobody had proved that.', sources: [3, 5] },
+  { at: CLASSICAL_CUE_START, text: 'Proved before: no zero on the edge at 1 (1896), then a sliver beside it that thins with height. No fixed fence.', sources: [2, 4] },
   { at: 75500, text: 'The paper claims a fence at $\\tfrac78$: no zero to its right, at any height. So no wave grows faster than about $x^{7/8}$.', sources: [1, 2] },
   { at: 83500, text: 'The claimed fence also covers $\\zeta$’s cousins, which count primes in patterns such as $4k+1$.', sources: [1] },
   { at: 89500, text: 'To prove it, the paper treats a whole family of such functions at once, built on the hexagonal grid of Eisenstein integers.', sources: [1] },
   { at: 98000, text: 'Suppose a zero sat past the fence. Then $1/L$, 1 divided by the function, would blow up near it.', sources: [1] },
   { at: 104500, text: 'The paper writes one sum in two ways. The second, it argues, keeps that quantity finite, so the zero cannot be there.', sources: [1] },
-  { at: 112500, text: 'Experts are still checking the $\\tfrac78$ proof: it is under review. The page’s “approved” label is for a separate proof: Landau–Siegel zeros, real zeros very close to 1, do not exist.', sources: [16, 17, 18, 19] },
+  { at: AFTER_PAPER_START, text: 'On 20 November 2026 Levent Alpöge released a proof of the Riemann hypothesis written entirely in the Lean proof language and checked by computer.', sources: [22] },
+  { at: DIRICHLET_CUE_START, text: 'It also covers every Dirichlet $L$-function, $\\zeta$ included, so the $\\tfrac78$ statement for them follows from it by a different route.', sources: [24] },
+  { at: HECKE_CUE_START, text: "It does not reach the Hecke $L$-functions over $\\mathbb{Q}(\\sqrt{-3})$, it does not check OpenAI's argument, and a proof that people can read and understand is still being worked out.", sources: [24, 26] },
+  { at: STATUS_CUE_START, text: 'Experts are still checking the $\\tfrac78$ proof: it is under review. The page’s “approved” label is for a separate proof: Landau–Siegel zeros, real zeros very close to 1, do not exist.', sources: [16, 17, 18, 19] },
 ] as const satisfies readonly Cue[];
 
-export const FILM_DURATION = 120000;
+export const FILM_DURATION = 150000;
 
 export const TIMELINE = createTimeline(CUES, FILM_DURATION, 250);
 
@@ -38,7 +53,8 @@ export const SCENES = [
   { title: 'What was known', first: 9 },
   { title: 'The claim', first: 11 },
   { title: 'How the proof goes', first: 13 },
-  { title: 'Where it stands', first: 16 },
+  { title: 'After the paper', first: 16 },
+  { title: 'Where it stands', first: 19 },
 ] as const;
 
 
@@ -76,7 +92,8 @@ const PANELS: Record<Panel, { wide: Box; tall: Box; view: View; moves: readonly 
       { from: 83500, to: 87500, wide: { x: 0.42, y: 0.08, w: 0.24, h: 0.76 }, tall: { x: 0.05, y: 0.08, w: 0.42, h: 0.78 }, view: { left: -0.3, right: 1.3, bottom: 0, top: 30 } },
       { from: 89500, to: 92000, tall: { x: 0.05, y: 0.5, w: 0.42, h: 0.38 } },
       { from: 98000, to: 100500, wide: { x: 0.46, y: 0.06, w: 0.48, h: 0.84 }, tall: { x: 0.12, y: 0.42, w: 0.76, h: 0.46 }, view: { left: -0.25, right: 1.25, bottom: 8, top: 40 } },
-      { from: 112500, to: 115000, wide: { x: 0.2, y: 0.08, w: 0.26, h: 0.74 }, tall: { x: 0.05, y: 0.08, w: 0.42, h: 0.72 }, view: { left: -0.3, right: 1.3, bottom: -1, top: 30 } },
+      { from: AFTER_PAPER_START, to: 115000, wide: { x: 0.2, y: 0.08, w: 0.26, h: 0.74 }, tall: { x: 0.1, y: 0.08, w: 0.37, h: 0.72 }, view: { left: -0.3, right: 1.3, bottom: -1, top: 30 } },
+      { from: HECKE_CUE_START, to: HECKE_CUE_START + 2000, wide: { x: 0.35, y: 0.08, w: 0.26, h: 0.66 }, tall: { x: 0.1, y: 0.105, w: 0.37, h: 0.35 } },
     ],
   },
   // A cousin of ζ: the Dirichlet L-function for primes 4k + 1 against 4k + 3. It waits off the frame's right edge.
@@ -88,7 +105,8 @@ const PANELS: Record<Panel, { wide: Box; tall: Box; view: View; moves: readonly 
       { from: 83500, to: 86500, wide: { x: 0.72, y: 0.08, w: 0.24, h: 0.76 }, tall: { x: 0.53, y: 0.08, w: 0.42, h: 0.78 } },
       { from: 89500, to: 92000, tall: { x: 0.53, y: 0.5, w: 0.42, h: 0.38 } },
       { from: 98000, to: 100500, wide: { x: 1.04, y: 0.08, w: 0.24, h: 0.76 }, tall: { x: 1.04, y: 0.5, w: 0.42, h: 0.38 } },
-      { from: 112500, to: 115000, wide: { x: 0.56, y: 0.08, w: 0.26, h: 0.74 }, tall: { x: 0.53, y: 0.08, w: 0.42, h: 0.72 }, view: { left: -0.3, right: 1.3, bottom: -1, top: 30 } },
+      { from: AFTER_PAPER_START, to: 115000, wide: { x: 0.56, y: 0.08, w: 0.26, h: 0.74 }, tall: { x: 0.53, y: 0.08, w: 0.42, h: 0.72 }, view: { left: -0.3, right: 1.3, bottom: -1, top: 30 } },
+      { from: HECKE_CUE_START, to: HECKE_CUE_START + 2000, wide: { x: 0.69, y: 0.08, w: 0.26, h: 0.66 }, tall: { x: 0.53, y: 0.105, w: 0.42, h: 0.35 } },
     ],
   },
   // The Eisenstein integers a + bω, in their own coordinates.
@@ -96,7 +114,11 @@ const PANELS: Record<Panel, { wide: Box; tall: Box; view: View; moves: readonly 
     wide: { x: 0.05, y: 0.12, w: 0.32, h: 0.72 },
     tall: { x: 0.1, y: 0.05, w: 0.8, h: 0.33 },
     view: { left: -3.2, right: 3.2, bottom: -3.2, top: 3.2 },
-    moves: [],
+    moves: [
+      // Reposition after the original exit so the return starts entirely offstage.
+      { from: 99000, to: AFTER_PAPER_START, wide: { x: -0.3, y: 0.22, w: 0.245, h: 0.55 }, tall: { x: 0.1, y: 1.11, w: 0.8, h: 0.19 } },
+      { from: LATTICE_RETURN_START, to: HECKE_CUE_START + 3200, wide: { x: 0.04, y: 0.22, w: 0.245, h: 0.55 }, tall: { x: 0.1, y: 0.755, w: 0.8, h: 0.19 } },
+    ],
   },
   // The one sum written two ways, as two rows. Schematic.
   device: {

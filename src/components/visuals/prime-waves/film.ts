@@ -1,11 +1,11 @@
 import { PAGE_TONES, type FilmFrame } from '../../plate/frame';
-import { crossfade as fade, smoothStep as span } from '../../../lib/animation';
+import { crossfade as fade, mix, smoothStep as span } from '../../../lib/animation';
 import type { Complex } from './zeta/lfunctions';
 import type { Lines } from './zeta/contours';
 import type { MapData, MapId } from './zeta/maps';
 import { zeroHeights } from './zeta/zeros';
 import { CHART_END, PRIMES, offsetLi, primeCount, waveSize, type WaveTable } from './primes';
-import { CLAIMED_EDGE, FIRST_HEIGHT, SUPPOSED, classicalWidth, dialAt, panelAt, zerosUsed, type Layout, type Panel, type View } from './story';
+import { AFTER_PAPER_START, CLAIMED_EDGE, CLASSICAL_CUE_START, DIRICHLET_CUE_START, FIRST_HEIGHT, LATTICE_RETURN_START, STATUS_CUE_START, SUPPOSED, classicalWidth, dialAt, panelAt, zerosUsed, type Layout, type Panel, type View } from './story';
 
 type Colors = { ink: string; blue: string; muted: string; paper: string };
 
@@ -26,6 +26,17 @@ const OPENING_END: Record<Layout, number> = { wide: 31, tall: 13 };
 const ANCHOR_SHARE: Record<CanvasTextAlign, number> = { left: 0, start: 0, center: 0.5, right: 1, end: 1 };
 
 const EDGE = 6;
+const CRITICAL_LINE = 0.5;
+const ZETA_TRAVEL_START = AFTER_PAPER_START + 2300;
+const COUSIN_TRAVEL_START = DIRICHLET_CUE_START + 400;
+const FENCE_TRAVEL = 2700;
+
+function mixTone(from: string, to: string, amount: number): string {
+  if (amount <= 0) return from;
+  if (amount >= 1) return to;
+
+  return `color-mix(in srgb, ${from} ${(1 - amount) * 100}%, ${to})`;
+}
 
 // Schematic arrow lengths for the two ways of writing the sum. Not data.
 const REFLECTION_ROW = [0.36, 0.22, 0.15, 0.1, 0.07, 0.05, 0.03, 0.02];
@@ -567,7 +578,7 @@ export class PrimeFilm {
       return points;
     };
 
-    const edge = alpha * fade(time, 67500, 68500);
+    const edge = alpha * span(time, CLASSICAL_CUE_START, CLASSICAL_CUE_START + 1000);
     const claim = alpha * span(time, 76500, 77500);
 
     for (const sign of [1, -1]) {
@@ -653,9 +664,9 @@ export class PrimeFilm {
 
     const half = shown * span(time, 60500, 62500);
     this.line([[x(0.5), bottom], [x(0.5), bottom - placed.height * half]], blue, 1, 0.8 * half, [5, 4]);
-    const edge = shown * span(time, 67500, 68500);
+    const edge = shown * span(time, CLASSICAL_CUE_START, CLASSICAL_CUE_START + 1000);
     this.line([[x(1), bottom], [x(1), bottom - placed.height * edge]], ink, 2.2, edge);
-    const sliver = shown * fade(time, 69000, 70000, 83500, 85000);
+    const sliver = shown * fade(time, CLASSICAL_CUE_START + 1500, CLASSICAL_CUE_START + 2500, 83500, 85000);
 
     if (sliver > 0) {
       const outline = new Path2D();
@@ -680,9 +691,16 @@ export class PrimeFilm {
     }
 
     const fence = shown * span(time, 75500, 77500);
-    const fenceBand = fence * (1 - span(time, 98000, 99500) + span(time, 112500, 114000));
-    this.line([[x(CLAIMED_EDGE), bottom], [x(CLAIMED_EDGE), bottom - placed.height * fence]], blue, 1.6, Math.min(1, fence * 3));
-    this.hatch({ left: x(CLAIMED_EDGE), right: x(1), top: bottom - placed.height * fence, bottom }, blue, 0.9 * fenceBand);
+
+    if (time < AFTER_PAPER_START) {
+      const fenceBand = fence * (1 - span(time, 98000, 99500));
+      this.line([[x(CLAIMED_EDGE), bottom], [x(CLAIMED_EDGE), bottom - placed.height * fence]], blue, 1.6, Math.min(1, fence * 3));
+      this.hatch({ left: x(CLAIMED_EDGE), right: x(1), top: bottom - placed.height * fence, bottom }, blue, 0.9 * fenceBand);
+    } else {
+      const returnHeight = span(time, AFTER_PAPER_START, AFTER_PAPER_START + 1500);
+      this.drawCheckedFence(placed, ZETA_TRAVEL_START, returnHeight);
+    }
+
     this.drawArgument(placed);
     this.context.restore();
     this.markArgument(placed);
@@ -735,17 +753,49 @@ export class PrimeFilm {
 
     this.drawHeights(placed, shown);
 
-    const words = shown * fade(time, 68500, 69500, 75000, 76000);
+    const words = shown * fade(time, CLASSICAL_CUE_START + 1000, CLASSICAL_CUE_START + 2000, 75000, 76000);
     this.note('no zeros on\nthe edge (1896)', x(1) + 8, y(view.bottom + tall * 0.85), words);
-    this.note('a sliver,\nthinner with\nheight', x(1) + 8, y(view.bottom + tall * 0.6), shown * fade(time, 70000, 71000, 75000, 76000));
+    this.note('a sliver,\nthinner with\nheight', x(1) + 8, y(view.bottom + tall * 0.6), shown * fade(time, CLASSICAL_CUE_START + 2500, CLASSICAL_CUE_START + 3500, 75000, 76000));
     this.tag('claimed fence', x(CLAIMED_EDGE + 0.06), top - 10, shown * fade(time, 77000, 78000, 83500, 84500), 'center', blue);
     this.tag('at every height', x(CLAIMED_EDGE + 0.06), top + 14, shown * fade(time, 78000, 79000, 83500, 84500), 'center', blue);
     this.label('zeta-sum', placed.left + placed.width / 2, top - 8, shown * fade(time, 32800, 33600, 40000, 41000));
-    this.label('zeta-card', placed.left + placed.width / 2, top - 8, shown * fade(time, 84500, 85500, 98000, 99000) + shown * span(time, 113000, 114000));
+    const title = shown * (fade(time, 84500, 85500, 98000, 99000) + span(time, 113000, 114000));
+    this.label('zeta-card', placed.left + placed.width / 2, top - 8, title);
 
-    const review = span(time, 114500, 115500);
-    this.tag('7/8 claim', placed.left + placed.width / 2, bottom + 44, review, 'center', blue);
-    this.tag('under review', placed.left + placed.width / 2, bottom + 58, review, 'center', blue);
+    this.markCheckedFence(placed, ZETA_TRAVEL_START);
+
+    const review = span(time, STATUS_CUE_START + 2000, STATUS_CUE_START + 3000);
+    const statusRow = bottom + (this.layout === 'tall' ? 57 : 53);
+    this.tag('7/8 claim', x(CLAIMED_EDGE), statusRow, review, 'center', blue);
+    this.tag('under review', x(CLAIMED_EDGE), statusRow + 13, review, 'center', blue);
+  }
+
+  private drawCheckedFence(placed: Placed, start: number, reveal = 1): void {
+    const { ink, blue, muted } = this.colors;
+    const bottom = placed.top + placed.height;
+    const old = this.px(placed, CLAIMED_EDGE);
+    const progress = span(this.time, start, start + FENCE_TRAVEL);
+    const left = this.px(placed, mix(CLAIMED_EDGE, CRITICAL_LINE, progress));
+    const top = bottom - placed.height * reveal;
+
+    this.hatch({ left, right: this.px(placed, 1), top, bottom }, mixTone(blue, muted, progress), mix(0.9, 0.52, progress));
+
+    if (progress > 0) this.line([[old, placed.top], [old, bottom]], blue, 0.8, 1);
+
+    this.line([[left, placed.top], [left, bottom]], mixTone(blue, ink, progress), mix(1.6, 1.4, progress), 1);
+  }
+
+  private markCheckedFence(placed: Placed, start: number): void {
+    const arrived = start + FENCE_TRAVEL;
+    const checked = span(this.time, arrived, arrived + 1000);
+
+    if (checked <= 0) return;
+
+    const bottom = placed.top + placed.height;
+    const half = this.px(placed, CRITICAL_LINE);
+    const tall = this.layout === 'tall';
+    this.line([[half, bottom + 22], [half, bottom + 22 + checked * 8]], this.colors.muted, 0.8, 1);
+    this.tag(tall ? 'checked\nby computer' : 'checked by computer', half, bottom + (tall ? 42 : 38), checked, 'center', this.colors.ink);
   }
 
   private drawHeights(placed: Placed, alpha: number): void {
@@ -861,9 +911,13 @@ export class PrimeFilm {
       this.line([[x(value), top], [x(value), bottom]], ink, 0.8, 0.55 * shown);
     }
 
-    const fence = shown * span(time, 86000, 87500);
-    this.line([[x(CLAIMED_EDGE), bottom], [x(CLAIMED_EDGE), bottom - placed.height * fence]], blue, 1.6, Math.min(1, fence * 3));
-    this.hatch({ left: x(CLAIMED_EDGE), right: x(1), top: bottom - placed.height * fence, bottom }, blue, 0.9 * fence);
+    if (time < DIRICHLET_CUE_START) {
+      const fence = shown * span(time, 86000, 87500);
+      this.line([[x(CLAIMED_EDGE), bottom], [x(CLAIMED_EDGE), bottom - placed.height * fence]], blue, 1.6, Math.min(1, fence * 3));
+      this.hatch({ left: x(CLAIMED_EDGE), right: x(1), top: bottom - placed.height * fence, bottom }, blue, 0.9 * fence);
+    } else {
+      this.drawCheckedFence(placed, COUSIN_TRAVEL_START);
+    }
     this.context.restore();
 
     for (const zero of this.maps.get('minus-four')?.data.zeros ?? []) {
@@ -876,23 +930,35 @@ export class PrimeFilm {
       this.text(text, x(value), bottom + 14, { size: this.small(13), color: muted, alpha: shown, italic: true });
     }
 
+    const claimMark = span(time, DIRICHLET_CUE_START, DIRICHLET_CUE_START + 1000);
+    this.text('7/8', x(CLAIMED_EDGE), bottom + 27, { size: this.small(11), color: blue, alpha: claimMark, typewriter: true });
+    this.markCheckedFence(placed, COUSIN_TRAVEL_START);
+
     this.label('cousin', placed.left + placed.width / 2, top - 8, shown);
     this.tag('primes 4k+1 against 4k+3', placed.left + placed.width / 2, bottom + 34, shown * fade(time, 85500, 86500, 89000, 90000));
 
     // A Landau–Siegel zero would be a real zero very close to 1. The separate proof rules it out.
-    const siegel = span(time, 116000, 117000);
+    const siegel = span(time, STATUS_CUE_START + 3500, STATUS_CUE_START + 4500);
+
+    if (siegel <= 0) return;
+
     const sx = x(0.97);
     const sy = y(0);
-    this.dot(sx, sy, 5, ink, siegel, true);
-    this.line([[sx - 8, sy + 8], [sx + 8, sy - 8]], ink, 1.4, span(time, 116800, 117400));
-    this.tag('no Landau–Siegel zero', placed.left + placed.width / 2, bottom + 44, siegel);
-    this.tag('approved', placed.left + placed.width / 2, bottom + 58, siegel, 'center', ink);
+    this.dot(sx, sy, 5 * siegel, ink, 1, true);
+    const strike = span(time, STATUS_CUE_START + 4300, STATUS_CUE_START + 4900);
+
+    if (strike > 0) this.line([[sx - 8, sy + 8], [sx - 8 + 16 * strike, sy + 8 - 16 * strike]], ink, 1.4, 1);
+
+    const statusRow = bottom + (this.layout === 'tall' ? 57 : 53);
+    this.tag('no Landau–Siegel zero', placed.left + placed.width / 2, statusRow, siegel);
+    this.tag('approved', placed.left + placed.width / 2, statusRow + 13, siegel, 'center', ink);
   }
 
   // VIII. The Eisenstein integers a + bω: a hexagonal grid. Its proportions are kept, so the hexagons stay regular.
   private drawLattice(): void {
     const time = this.time;
-    const shown = fade(time, 89500, 90500, 97500, 99000);
+    const returning = time >= LATTICE_RETURN_START;
+    const shown = returning ? 1 : fade(time, 89500, 90500, 97500, 99000);
 
     if (shown <= 0) return;
 
@@ -904,13 +970,17 @@ export class PrimeFilm {
     const cy = placed.top + placed.height / 2;
     const at = (point: { x: number; y: number }): [number, number] => [cx + point.x * scale, cy - point.y * scale];
     const grown = 3.1 * span(time, 90000, 92500);
+    const smallGrid = returning && this.layout === 'tall';
+    const pointRadius = smallGrid ? Math.min(2.6, 0.22 * scale) : 2.6;
+    const originRadius = smallGrid ? Math.min(3.6, 0.32 * scale) : 3.6;
+    const ringAlpha = (smallGrid ? 0.92 : 0.7) * shown;
 
     for (const norm of [1, 3, 4, 7]) {
       const radius = Math.sqrt(norm);
       const circle = new Path2D();
       circle.arc(cx, cy, radius * scale, 0, 2 * Math.PI);
-      this.context.setLineDash([2, 4]);
-      this.stroke(circle, muted, 0.8, 0.7 * shown * span(time, 91500 + 300 * norm, 92200 + 300 * norm));
+      this.context.setLineDash(smallGrid ? [2, 2] : [2, 4]);
+      this.stroke(circle, muted, 0.8, ringAlpha * span(time, 91500 + 300 * norm, 92200 + 300 * norm));
       this.context.setLineDash([]);
     }
 
@@ -920,14 +990,14 @@ export class PrimeFilm {
       if (distance > grown) continue;
 
       const origin = point.norm === 0;
-      this.dot(...at(point), origin ? 3.6 : 2.6, origin ? blue : ink, shown);
+      this.dot(...at(point), origin ? originRadius : pointRadius, origin ? blue : ink, shown);
     }
 
     // The six units, joined: the grid's hexagon.
     const hexagon = Array.from({ length: 7 }, (_, index) => at({ x: Math.cos(index * Math.PI / 3), y: Math.sin(index * Math.PI / 3) }));
     this.line(hexagon, blue, 1.4, shown * span(time, 92500, 93500));
-    this.label('eisenstein', cx, cy + 3.25 * scale + 22, shown * span(time, 92000, 93000));
-    this.tag('the hexagonal grid', cx, cy - 3.25 * scale - 12, shown * span(time, 91000, 92000));
+    this.label('eisenstein', cx, cy + 3.25 * scale + (smallGrid ? 16 : 22), shown * span(time, 92000, 93000));
+    this.tag('the hexagonal grid', cx, cy - 3.25 * scale - (smallGrid ? 4 : 12), shown * span(time, 91000, 92000));
   }
 
   // IX. The same sum written two ways, as two rows of arrows ending at one mark. Schematic: the lengths are not data.

@@ -3,7 +3,10 @@ import { latticePoints } from './film';
 import {
   CHART_END, PRIMES, li, offsetLi, primeCount, smoothPart, waveSize, waveTable, zeroWave,
 } from './primes';
-import { CLAIMED_EDGE, CUES, DIAL_FROM, DIAL_TO, FILM_DURATION, FIRST_HEIGHT, SCENES, classicalWidth, dialAt, panelAt, zerosUsed, type Panel, TIMELINE } from './story';
+import {
+  AFTER_PAPER_START, CLAIMED_EDGE, CUES, DIAL_FROM, DIAL_TO, FILM_DURATION, FIRST_HEIGHT, HECKE_CUE_START, SCENES,
+  TIMELINE, classicalWidth, dialAt, panelAt, zerosUsed, type Panel,
+} from './story';
 import { phaseLines, sample, type Grid } from './zeta/contours';
 import { lValue, minusFour, principal } from './zeta/lfunctions';
 import { ZETA_GRID, computeMap } from './zeta/maps';
@@ -106,17 +109,18 @@ test('003 maps: joined phase lines still meet at a zero, and the cousin’s zero
   }
 });
 
-test('003 film: between 45 and 120 seconds, subtitles in order, each long enough to read', () => {
+test('003 film: within the length rule, with the 150 s exception', () => {
   expect(FILM_DURATION).toBeGreaterThanOrEqual(45000);
-  expect(FILM_DURATION).toBeLessThanOrEqual(120000);
+  expect(FILM_DURATION).toBeLessThanOrEqual(150000);
+});
 
+test('003 film: every subtitle appears in order and stays long enough to read', () => {
   for (const [index, cue] of CUES.entries()) {
     const shown = TIMELINE.cueEnd(index) - cue.at;
     const letters = cue.text.replace(/\$[^$]*\$/g, 'xxxxx').length;
 
     expect(shown).toBeGreaterThan(0);
-    // About seventeen characters a second; the last subtitle stays after the film stops.
-    if (index < CUES.length - 1) expect(shown).toBeGreaterThanOrEqual(letters * 1000 / 17 - 200);
+    expect(shown).toBeGreaterThanOrEqual(letters * 1000 / 17);
 
     expect(TIMELINE.cueAt(cue.at)).toBe(index);
     expect(TIMELINE.cueAt(TIMELINE.stillTime(index))).toBe(index);
@@ -124,6 +128,39 @@ test('003 film: between 45 and 120 seconds, subtitles in order, each long enough
 
   expect(TIMELINE.cueAt(FILM_DURATION + 5000)).toBe(CUES.length - 1);
   expect(SCENES.every((scene, index) => index === 0 || scene.first > (SCENES[index - 1]?.first ?? 0))).toBe(true);
+});
+
+test('003 film: the closing subtitle gives the review status after the November update', () => {
+  const lastIndex = TIMELINE.cueAt(FILM_DURATION);
+  const finalText = CUES[lastIndex]?.text;
+
+  expect<number | undefined>(SCENES.at(-2)?.first).toBe(TIMELINE.cueAt(AFTER_PAPER_START));
+  expect<number | undefined>(SCENES.at(-1)?.first).toBe(lastIndex);
+  expect(finalText).toContain('under review');
+  expect(finalText).toContain('Landau–Siegel');
+});
+
+test('003 film: the returning lattice clears both maps and settles inside the stage', () => {
+  for (const layout of ['wide', 'tall'] as const) {
+    for (let time = HECKE_CUE_START; time <= FILM_DURATION; time += 50) {
+      const { box: lattice } = panelAt('lattice', time, layout);
+
+      for (const panel of ['plane', 'cousin'] as const) {
+        const { box: map } = panelAt(panel, time, layout);
+
+        if (layout === 'wide') expect(lattice.x + lattice.w).toBeLessThan(map.x);
+        else expect(lattice.y).toBeGreaterThan(map.y + map.h);
+      }
+    }
+
+    const still = TIMELINE.stillTime(TIMELINE.cueAt(HECKE_CUE_START));
+    const { box } = panelAt('lattice', still, layout);
+
+    expect(box.x).toBeGreaterThan(0);
+    expect(box.y).toBeGreaterThan(0);
+    expect(box.x + box.w).toBeLessThan(1);
+    expect(box.y + box.h).toBeLessThan(1);
+  }
 });
 
 test('003 film: drawings move without jumps, and the dial and the count of zeros run as the subtitles say', () => {
