@@ -1,14 +1,34 @@
 class UrukFormula extends HTMLElement {
-  private observer: ResizeObserver | undefined;
+  private disconnect: (() => void) | undefined;
 
   connectedCallback(): void {
-    this.observer = new ResizeObserver(() => this.fit());
-    this.observer.observe(this);
-    void document.fonts.ready.then(() => this.fit());
+    if (this.disconnect) return;
+
+    let frame: number | undefined;
+    let connected = true;
+    const schedule = () => {
+      if (!connected || frame !== undefined) return;
+
+      frame = requestAnimationFrame(() => {
+        frame = undefined;
+        this.fit();
+      });
+    };
+    const observer = new ResizeObserver(schedule);
+    observer.observe(this);
+    this.fit();
+    void document.fonts.ready.then(schedule);
+
+    this.disconnect = () => {
+      connected = false;
+      observer.disconnect();
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
   }
 
   disconnectedCallback(): void {
-    this.observer?.disconnect();
+    this.disconnect?.();
+    this.disconnect = undefined;
   }
 
   private fit(): void {
@@ -39,8 +59,6 @@ if (!customElements.get('uruk-formula')) {
   customElements.define('uruk-formula', UrukFormula);
 }
 
-const inlineFormulas = document.querySelectorAll<MathMLElement>('.formula-inline:not(.formula-inline--article) math');
-
 function setInlineOverflow(viewport: Element, overflowing: boolean): void {
   viewport.parentElement?.toggleAttribute('data-overflow', overflowing);
 
@@ -57,42 +75,88 @@ function fitInlineFormula(math: Element): void {
   setInlineOverflow(math, math.scrollWidth > math.clientWidth + 1);
 }
 
-const inlineObserver = new ResizeObserver((entries) => {
-  for (const entry of entries) {
-    fitInlineFormula(entry.target);
-  }
-});
+function fitArticleFormula(formula: Element): void {
+  const viewport = formula.querySelector('.formula-inline__viewport');
+  if (!viewport) return;
 
-for (const math of inlineFormulas) {
-  inlineObserver.observe(math);
-  fitInlineFormula(math);
+  const width = formula.getBoundingClientRect().width;
+  const overflowing = Array.from(viewport.children).some(piece => piece.getBoundingClientRect().width > width + 1);
+  viewport.toggleAttribute('data-scroller', overflowing);
+  setInlineOverflow(viewport, overflowing);
 }
 
-void document.fonts.ready.then(() => {
-  for (const math of inlineFormulas) {
+function watchInlineFormulas(): () => void {
+  const inline = new Set<Element>();
+  const articles = new Set<Element>();
+  let frame: number | undefined;
+  let active = true;
+
+  function flush(): void {
+    frame = undefined;
+
+    for (const math of inline) {
+      if (math.isConnected) fitInlineFormula(math);
+      else observer.unobserve(math);
+    }
+
+    for (const formula of articles) {
+      if (formula.isConnected) fitArticleFormula(formula);
+    }
+
+    inline.clear();
+    articles.clear();
+  }
+
+  function schedule(): void {
+    if (active && frame === undefined) frame = requestAnimationFrame(flush);
+  }
+
+  const observer = new ResizeObserver((entries) => {
+    if (!active) return;
+
+    for (const { target } of entries) {
+      if (!target.isConnected) {
+        observer.unobserve(target);
+        continue;
+      }
+
+      const formula = target.closest('.formula-inline--article');
+      if (formula) articles.add(formula);
+      else inline.add(target);
+    }
+
+    schedule();
+  });
+
+  for (const math of document.querySelectorAll('.formula-inline:not(.formula-inline--article) math')) {
+    observer.observe(math);
     fitInlineFormula(math);
   }
-});
 
-const articleObserver = new ResizeObserver((entries) => {
-  const formulas = new Set<Element>();
-
-  for (const { target } of entries) {
-    const formula = target.closest('.formula-inline--article');
-    if (formula) formulas.add(formula);
+  for (const part of document.querySelectorAll('.formula-inline--article, .formula-inline__piece')) {
+    observer.observe(part);
+    if (part.matches('.formula-inline--article')) fitArticleFormula(part);
   }
 
-  for (const formula of formulas) {
-    const viewport = formula.querySelector('.formula-inline__viewport');
-    if (!viewport) continue;
+  void document.fonts.ready.then(() => {
+    if (!active) return;
 
-    const width = formula.getBoundingClientRect().width;
-    const overflowing = Array.from(viewport.children).some(piece => piece.getBoundingClientRect().width > width + 1);
-    viewport.toggleAttribute('data-scroller', overflowing);
-    setInlineOverflow(viewport, overflowing);
-  }
-});
+    for (const math of document.querySelectorAll('.formula-inline:not(.formula-inline--article) math')) inline.add(math);
+    for (const formula of document.querySelectorAll('.formula-inline--article')) articles.add(formula);
+    schedule();
+  });
 
-for (const part of document.querySelectorAll('.formula-inline--article, .formula-inline__piece')) {
-  articleObserver.observe(part);
+  return () => {
+    active = false;
+    observer.disconnect();
+    if (frame !== undefined) cancelAnimationFrame(frame);
+    inline.clear();
+    articles.clear();
+  };
 }
+
+let stopWatching = watchInlineFormulas();
+window.addEventListener('pagehide', () => stopWatching());
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) stopWatching = watchInlineFormulas();
+});
