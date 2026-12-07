@@ -1,6 +1,6 @@
 # URUK
 
-[Visit Uruk](https://uruk-math.vercel.app/) · [Suggest a correction][correction]
+[Visit Uruk](https://uruk.page/) · [Suggest a correction][correction]
 
 Uruk is an open-source visual guide to 73 mathematical results from papers
 written by AI models, taken from
