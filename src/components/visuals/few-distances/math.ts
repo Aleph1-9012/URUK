@@ -3,7 +3,7 @@ import data from './data.json';
 
 export type Point3 = { x: number; y: number; z: number };
 
-export type DistancePair = { id: number; a: number; b: number; dx: number; dy: number; dz: number; squared: number; distance: number };
+export type DistancePair = { id: number; a: number; b: number; squared: number };
 
 export type DistanceBucket = { squared: number; count: number; pairIds: number[] };
 
@@ -65,7 +65,7 @@ export function pairMetrics(points: readonly Point3[]) {
       if (!(squared > 0 && Number.isFinite(squared))) throw new Error('The point set has finite coordinates and distinct points.');
 
       const id = pairs.length;
-      pairs.push({ id, a, b, dx, dy, dz, squared, distance: Math.sqrt(squared) });
+      pairs.push({ id, a, b, squared });
       const existing = buckets.get(squared);
 
       if (existing) existing.push(id);

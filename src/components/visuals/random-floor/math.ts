@@ -256,7 +256,7 @@ function sweepGraphs(patterns: Readonly<Record<PatternKey, Graph>>) {
     }
   }
 
-  return { vertexCount: 5, graphCount: rows.length, rows, minima };
+  return { vertexCount: 5, rows, minima };
 }
 
 function cherryMaps(graph: Graph): CherryMap[] {
@@ -306,7 +306,7 @@ function computeRandomFloorModel() {
     repeatedExample,
     incidence: toyIncidence(),
     sweep: sweepGraphs(patterns),
-    paperCounts: { points: 13, triples: 22, vertices: 35, edges: 66, pairs: 33, eachPairInFaces: 2 },
+    paperCounts: { points: 13, triples: 22, vertices: 35, edges: 66, pairs: 33 },
   };
 }
 

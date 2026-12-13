@@ -6,7 +6,7 @@ export type SignMatrix = readonly (readonly Sign[])[];
 
 export type IntegerMatrix = readonly (readonly number[])[];
 
-export type RowPair = { first: number; second: number; relation: 'equal' | 'opposite' };
+export type RowPair = { first: number; second: number };
 
 function matrixSize(matrix: IntegerMatrix): number {
   const size = matrix.length;
@@ -179,8 +179,9 @@ export function equalOrOppositePairs(matrix: SignMatrix): RowPair[] {
 
       if (!a || !b) throw new Error('Each comparison needs both complete sign rows.');
 
-      if (a.every((value, column) => value === b[column])) pairs.push({ first, second, relation: 'equal' });
-      else if (a.every((value, column) => value === -Number(b[column]))) pairs.push({ first, second, relation: 'opposite' });
+      if (a.every((value, column) => value === b[column]) || a.every((value, column) => value === -Number(b[column]))) {
+        pairs.push({ first, second });
+      }
     }
   }
 
@@ -316,7 +317,6 @@ export function buildCoinMatrixModel() {
   const kernel = SPINE_KERNEL;
   const whatIfMatrix = symmetricCopyRows(matrix, 0, 1);
   const whatIfKernel = [1, -1, 0, 0, 0, 0] as const;
-  const products = rowProducts(matrix, kernel);
   const partialProducts = rowPartialProducts(matrix, kernel);
   const product = matrixVectorProduct(matrix, kernel);
   const determinant = Number(exactDeterminant(matrix));
@@ -326,13 +326,11 @@ export function buildCoinMatrixModel() {
   if (determinant !== 0 || rank !== 5 || product.some(value => value !== 0) || equalOrOppositePairs(matrix).length > 0) throw new Error('The carried exact example must have rank5 and no equal or opposite rows.');
 
   return {
-    matrix, kernel, whatIfMatrix, whatIfKernel, whatIfProduct: matrixVectorProduct(whatIfMatrix, whatIfKernel),
+    matrix, kernel, whatIfMatrix, whatIfKernel,
     cornerSingular: SINGULAR_CORNER, cornerInvertible: INVERTIBLE_CORNER, cornerKernel: CORNER_KERNEL,
     cornerSingularProduct: matrixVectorProduct(SINGULAR_CORNER, CORNER_KERNEL),
     cornerInvertibleProduct: matrixVectorProduct(INVERTIBLE_CORNER, CORNER_KERNEL),
-    cornerSingularDeterminant: Number(exactDeterminant(SINGULAR_CORNER)),
-    cornerInvertibleDeterminant: Number(exactDeterminant(INVERTIBLE_CORNER)),
-    rowProducts: products, partialProducts, product, determinant, rank, counts: SMALL_COUNTS, liveCounts,
+    partialProducts, product, determinant, rank, counts: SMALL_COUNTS, liveCounts,
     fair: { n: 6, p: .5, pairAgreement: pairAgreement(.5), cornerAgreement: cornerAgreement(.5), specifiedRows: specifiedEqualRowsProbability(6, .5) },
     bias: { p: .75, agreement: pairAgreement(.75), cornerAgreement: cornerAgreement(.75) },
   };

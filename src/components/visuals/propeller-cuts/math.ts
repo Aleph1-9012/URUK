@@ -14,7 +14,7 @@ export type GaussianGrid = { points: GridPoint[]; step: number; limit: number; m
 
 export type GridPartition = { moments: Point[]; value: number };
 
-export const PARAMETERS = { cloudSeed: 96, partitionSeed: 97, cloudCount: 600, cutCount: 150, gridStep: .125, gridLimit: 5, referenceHalfWidth: .003 } as const;
+export const PARAMETERS = { cloudSeed: 96, partitionSeed: 97, cloudCount: 600, cutCount: 150, gridStep: .125, gridLimit: 5 } as const;
 
 const TAU = 2 * Math.PI;
 
@@ -318,8 +318,7 @@ export function buildPropellerModel() {
   }
 
   return {
-    cloud: gaussianCloud(), uneven: sectorPartition([90, 110, 160]), halves, propeller,
-    equalSectors: [2, 3, 4, 5, 6].map(cells => sectorPartition(equalAngles(cells))),
+    cloud: gaussianCloud(), halves, propeller,
     degreeSearch: wholeDegreeSearch(),
     slider: [0, 10, 20, 30, 40, 50, 60].map(t => ({ t, ...sectorPartition([120 + 2 * t, 120 - t, 120 - t]) })),
     quadrature: { step: grid.step, limit: grid.limit, mass: grid.mass, q2, q3 },

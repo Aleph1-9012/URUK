@@ -17,7 +17,6 @@ export type Blossom = {
   cycle: number[];
   internalMatching: Matching;
   externalMatching: Matching;
-  superVertex: number;
   contractedVertices: number[];
   contractedEdges: Edge[];
   contractedMatching: Matching;
@@ -319,7 +318,7 @@ function makeBlossom(n: number, edges: readonly Edge[], matching: readonly Edge[
 
   if (internalMatching.length !== (cycle.length - 1) / 2 || contractedMatching.length + internalMatching.length !== matching.length || !validMatching(n + 1, contractedMatching)) throw new Error('Contraction preserves external pairs and hides exactly the ring’s internal pairs.');
 
-  return { base, cycle, internalMatching: sortedEdges(internalMatching), externalMatching: sortedEdges(externalMatching), superVertex, contractedVertices, contractedEdges: sortedEdges(Array.from(contracted.values())), contractedMatching };
+  return { base, cycle, internalMatching: sortedEdges(internalMatching), externalMatching: sortedEdges(externalMatching), contractedVertices, contractedEdges: sortedEdges(Array.from(contracted.values())), contractedMatching };
 }
 
 export function createPairsModel() {

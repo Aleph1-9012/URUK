@@ -8,18 +8,17 @@ export type Colors = Record<'ink' | 'blue' | 'muted' | 'paper', string>;
 
 export type Place = (id: string, x: number, y: number, opacity?: number) => void;
 
-export type LineLayout = { x: number; y: number; pitch: number; rowGap: number; columns: number; rows: number; count: number; cellSize: number; arcHeight: number };
+export type LineLayout = { x: number; y: number; pitch: number; rowGap: number; columns: number; count: number; cellSize: number; arcHeight: number };
 
 export type BlockLayout = { x: number; pitch: number; cellY: number; cellSize: number; barBase: number; barHeight: number; labelY: number };
 
 export function lineLayout(box: Box, tall: boolean, count = 64): LineLayout {
   const columns = tall && count > 32 ? 32 : count;
-  const rows = Math.ceil(count / columns);
   const available = box.w * (tall ? .96 : .78);
   const pitch = Math.min(count > 32 ? 15 : 27, available / columns);
   const x = box.x + (tall ? box.w / 2 : available / 2) - (columns - 1) * pitch / 2;
 
-  return { x, y: box.y + box.h * (tall ? .23 : .34), pitch, rowGap: box.h * .24, columns, rows, count, cellSize: Math.min(tall ? 6 : 9, pitch * .66), arcHeight: tall ? Math.min(25, box.h * .075) : 38 };
+  return { x, y: box.y + box.h * (tall ? .23 : .34), pitch, rowGap: box.h * .24, columns, count, cellSize: Math.min(tall ? 6 : 9, pitch * .66), arcHeight: tall ? Math.min(25, box.h * .075) : 38 };
 }
 
 export function cellPoint(value: number, geometry: LineLayout): Point {

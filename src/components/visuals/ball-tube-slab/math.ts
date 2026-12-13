@@ -5,8 +5,6 @@ export type SectionPoint = { x: number; y: number };
 export type CandidateProfile = {
   volume: number;
   reducedVolume: number;
-  complement: boolean;
-  graphExtension: boolean;
   ballArea: number;
   tubeArea: number;
   slabArea: number;
@@ -46,8 +44,6 @@ export function profileAt(volume: number): CandidateProfile {
   return {
     volume,
     reducedVolume,
-    complement: volume > .5,
-    graphExtension,
     ballArea,
     tubeArea,
     slabArea,
@@ -139,7 +135,6 @@ export function buildBallTubeSlabModel() {
   const otherVolume = intersection('ball', 'slab', .1, .5);
   const firstPoint = profileAt(firstVolume);
   const secondPoint = profileAt(secondVolume);
-  const otherPoint = profileAt(otherVolume);
   const transitions: CandidateTransition[] = [
     { volume: firstVolume, area: firstPoint.area, from: 'ball', to: 'tube' },
     { volume: secondVolume, area: secondPoint.area, from: 'tube', to: 'slab' },
@@ -157,14 +152,12 @@ export function buildBallTubeSlabModel() {
   return {
     curve,
     transitions,
-    otherIntersection: { volume: otherVolume, area: otherPoint.ballArea, lowerCandidate: 'tube' as const, lowerArea: otherPoint.tubeArea },
+    otherIntersection: { volume: otherVolume },
     first: {
       volume: firstVolume,
       area: firstPoint.area,
       ballRadius: firstPoint.ballRadius,
       tubeRadius: firstPoint.tubeRadius,
-      ballVolume: 4 * Math.PI * firstPoint.ballRadius ** 3 / 3,
-      tubeVolume: Math.PI * firstPoint.tubeRadius ** 2,
     },
     second: { volume: secondVolume, area: secondPoint.area, tubeRadius: secondPoint.tubeRadius, slabWidth: secondPoint.slabWidth },
     branchOrder,

@@ -7,7 +7,7 @@ import './style.css';
 
 const formula = (source: string) => renderFormula(source, false);
 
-type FormulaLabel = { id: string; tex: string; small?: true; large?: true; blue?: true; paper?: true };
+type FormulaLabel = { id: string; tex: string; small?: true; blue?: true; paper?: true };
 
 const labels: FormulaLabel[] = [
   { id: 'pi', tex: String.raw`\pi`, blue: true },
@@ -53,7 +53,7 @@ for (const [index, fraction] of CONVERGENTS.entries()) {
     {labels.map((label) => (
       <span
         data-label={label.id}
-        class:list={['film-label', { 'film-label--small': label.small, 'film-label--large': label.large, 'film-label--blue': label.blue, 'film-label--paper': label.paper }]}
+        class:list={['film-label', { 'film-label--small': label.small, 'film-label--blue': label.blue, 'film-label--paper': label.paper }]}
       >
         <span set:html={formula(label.tex)} />
       </span>

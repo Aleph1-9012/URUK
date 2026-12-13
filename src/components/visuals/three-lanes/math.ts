@@ -15,7 +15,7 @@ export type JobSlot = { job: number; hour: number; lane: number };
 
 export type Schedule = { lanes: number; makespan: number; slots: number[][]; hours: ScheduleHour[]; jobSlots: JobSlot[] };
 
-export type FinishedSearch = { lanes: number; minimum: number; reached: number; transitions: number; distance: Int16Array<ArrayBuffer> };
+export type FinishedSearch = { lanes: number; minimum: number; reached: number; distance: Int16Array<ArrayBuffer> };
 
 export type LayeredLayout = { layers: number[][]; positions: Point[]; crossings: [Arc, Arc][]; verticalTravel: number };
 
@@ -306,7 +306,6 @@ export function finishedSetSearch(n: number, arcs: readonly Arc[], lanes: number
   const distance = new Int16Array(1 << n).fill(-1);
   const queue = [0];
   distance[0] = 0;
-  let transitions = 0;
 
   for (let head = 0; head < queue.length; head++) {
     const completed = queue[head];
@@ -322,8 +321,6 @@ export function finishedSetSearch(n: number, arcs: readonly Arc[], lanes: number
 
         for (const job of jobs) next |= 1 << job;
 
-        transitions++;
-
         if (distance[next] !== -1) continue;
 
         distance[next] = depth + 1;
@@ -336,7 +333,7 @@ export function finishedSetSearch(n: number, arcs: readonly Arc[], lanes: number
 
   if (minimum === undefined || minimum < 1) throw new Error('The exact acyclic search reaches a complete schedule.');
 
-  return { lanes, minimum, reached: queue.length, transitions, distance };
+  return { lanes, minimum, reached: queue.length, distance };
 }
 
 function optimalSchedule(n: number, arcs: readonly Arc[], labels: readonly number[], lanes: number, target: number): Schedule {

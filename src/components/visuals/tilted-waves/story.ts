@@ -145,8 +145,6 @@ export function motionAt(time: number) {
     shortWave: shortWaveProgress(time),
     bloch: blochProgress(time),
     ideal: idealProgress(time),
-    cursorFirst: cursorFirstProgress(time),
-    cursorSecond: cursorSecondProgress(time),
     cursor: cursorProgress(time),
     experiment: experimentProgress(time),
     block: blockProgress(time),

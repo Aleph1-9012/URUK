@@ -129,10 +129,6 @@ export function claimsProgress(time: number): number {
   return progress(time, 65000, 69000);
 }
 
-export function checkerProgress(time: number): number {
-  return progress(time, 69000, 73000);
-}
-
 export function pullbackProgress(time: number): number {
   return smooth(time, 75000, 77500);
 }
@@ -186,7 +182,6 @@ export function motionAt(time: number) {
     paperScale: paperScaleProgress(time),
     certificate: certificateProgress(time),
     claims: claimsProgress(time),
-    checker: checkerProgress(time),
     pullback: pullbackProgress(time),
     pivotClaim: pivotClaimProgress(time),
     envelope: envelopeProgress(time),

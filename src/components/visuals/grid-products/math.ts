@@ -79,14 +79,14 @@ export function polynomialColumnCounts(a: number, b: number): number[] {
 
 export type Sector = 'left' | 'middle' | 'right';
 
-export type TriplingCell = PolynomialCell & { rowSector: Sector; columnSector: Sector; kept: boolean };
+export type TriplingCell = PolynomialCell & { rowSector: Sector; kept: boolean };
 
 export function triplingCells(a: number, h: number): TriplingCell[] {
   return polynomialCells(a, 3 * h + a - 1).map((cell) => {
     const rowSector: Sector = cell.row < h ? 'left' : cell.row <= 2 * h + a - 2 ? 'middle' : 'right';
     const columnSector: Sector = cell.column <= h + a - 2 ? 'left' : cell.column <= 2 * h + a - 2 ? 'middle' : 'right';
 
-    return { ...cell, rowSector, columnSector, kept: rowSector === columnSector };
+    return { ...cell, rowSector, kept: rowSector === columnSector };
   });
 }
 

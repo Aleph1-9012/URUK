@@ -76,10 +76,6 @@ export function boardFillProgress(time: number): number {
   return progress(time, 27500, 35500);
 }
 
-export function boardReadoutProgress(time: number): number {
-  return progress(time, 35500, 38000);
-}
-
 export function boardFoldProgress(time: number): number {
   return smooth(time, 39250, 41250);
 }
@@ -164,7 +160,6 @@ export function motionAt(time: number) {
     question: questionProgress(time),
     boardSetup: boardSetupProgress(time),
     boardFill: boardFillProgress(time),
-    boardReadout: boardReadoutProgress(time),
     boardFold: boardFoldProgress(time),
     dateLine: dateLineProgress(time),
     withdrawnSheets: withdrawnSheetsProgress(time),

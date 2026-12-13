@@ -26,7 +26,6 @@ export type RingAction = {
   missingOutputs: number[];
   kernel: number[];
   inverseBits: number | null;
-  inverseCells: number[] | null;
   inverseRows: number[] | null;
   abBits: number | null;
   baBits: number | null;
@@ -181,8 +180,7 @@ function ringAction(order: number): RingAction {
     order, ruleBits, ruleCells: coefficientCells(ruleBits, order), rows,
     matrix: rows.map(row => coefficientCells(row, order)), rank,
     configurations, groups, missingOutputs, kernel: byImage.get(0)?.inputBits ?? [],
-    inverseBits, inverseCells: inverseBits === null ? null : coefficientCells(inverseBits, order), inverseRows,
-    abBits, baBits,
+    inverseBits, inverseRows, abBits, baBits,
     abRows: inverseBits === null ? null : rows.map(row => convolve(row, inverseBits, order)),
     baRows: inverseRows === null ? null : inverseRows.map(row => convolve(row, ruleBits, order)),
   };

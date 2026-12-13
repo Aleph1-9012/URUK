@@ -110,13 +110,10 @@ export interface Layout {
   stage: Box;
   chart: Box;
   ledger: Box;
-  tall: boolean;
 }
 
-export function layout(width: number, height: number, time = 0): Layout {
-  const tall = width < PHONE_STAGE_WIDTH;
-
-  if (tall) {
+export function layout(width: number, height: number, time: number): Layout {
+  if (width < PHONE_STAGE_WIDTH) {
     const expansion = smooth(time, 35750, 36750) * (1 - smooth(time, 41500, 43000));
 
     return {
@@ -128,7 +125,6 @@ export function layout(width: number, height: number, time = 0): Layout {
         h: height * mix(.235, .59, expansion),
       },
       ledger: { x: width * .04, y: height * .79, w: width * .92, h: height * .19 },
-      tall,
     };
   }
 
@@ -136,6 +132,5 @@ export function layout(width: number, height: number, time = 0): Layout {
     stage: { x: width * .04, y: height * .04, w: width * .52, h: height * .69 },
     chart: { x: width * .61, y: height * .05, w: width * .35, h: height * .66 },
     ledger: { x: width * .04, y: height * .81, w: width * .92, h: height * .16 },
-    tall,
   };
 }

@@ -224,7 +224,7 @@ export function createColourModel() {
   });
   const growthReadings = [1e3, 1e6, 1e9].map(count => ({ n: count, value: growthAt(count) }));
 
-  return { n, edges, ...dependencies, planted, plantedCount, classes, positions, firstFitOrder, firstFit, independence, alpha, maximumIndependentSet, liftedClass, triangle, chromatic, withIsolates, growth, growthReadings, growthExponent: .195, deltaUpper: 1 / 3 };
+  return { n, edges, ...dependencies, planted, plantedCount, classes, positions, firstFitOrder, firstFit, independence, alpha, maximumIndependentSet, liftedClass, triangle, chromatic, withIsolates, growth, growthReadings };
 }
 
 export type ColourModel = ReturnType<typeof createColourModel>;

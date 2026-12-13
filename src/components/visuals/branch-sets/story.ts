@@ -93,20 +93,12 @@ export function contractionProgress(time: number): number {
   return smooth(time, 30750, 33250) * (1 - smooth(time, 36500, 38500));
 }
 
-export function contractionRelease(time: number): number {
-  return smooth(time, 36500, 38500);
-}
-
 export function twoColourReplay(time: number): boolean {
   return time >= 21000 && time < 28250;
 }
 
 export function forbiddenTripleProgress(time: number): number {
   return smooth(time, 37500, 39500) * (1 - smooth(time, 42500, 44250));
-}
-
-export function colourPairProgress(time: number): number {
-  return smooth(time, 44250, 45250);
 }
 
 export function relabellingProgress(time: number): number {
@@ -176,9 +168,7 @@ export function motionAt(time: number) {
     replayTwoColours: twoColourReplay(time),
     colourResolution: colourResolution(time),
     contraction: contractionProgress(time),
-    contractionRelease: contractionRelease(time),
     forbiddenTriple: forbiddenTripleProgress(time),
-    colourPairs: colourPairProgress(time),
     relabelling: relabellingProgress(time),
     example: exampleAt(time),
     cloud: cloudProgress(time),

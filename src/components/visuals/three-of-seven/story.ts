@@ -57,14 +57,6 @@ export function dimensionThreeProgress(time: number): number {
   return smooth(time, 12000, 16000);
 }
 
-export function thirdsProgress(time: number): number {
-  return progress(time, 16000, 18000);
-}
-
-export function applicationsProgress(time: number): number {
-  return progress(time, 19000, 22500);
-}
-
 export function primeCarryProgress(time: number): number {
   return smooth(time, 27500, 31000);
 }
@@ -137,8 +129,6 @@ export function motionAt(time: number) {
     rowLift: rowLiftProgress(time),
     outcomeBars: outcomeBarsProgress(time),
     dimensionThree: dimensionThreeProgress(time),
-    thirds: thirdsProgress(time),
-    applications: applicationsProgress(time),
     primeCarry: primeCarryProgress(time),
     primeSets: primeSetsProgress(time),
     primePowerTicks: primePowerTicksProgress(time),

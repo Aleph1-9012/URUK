@@ -115,18 +115,14 @@ export interface Layout {
   stage: Box;
   chart: Box;
   ledger: Box;
-  tall: boolean;
 }
 
 export function layout(width: number, height: number): Layout {
-  const tall = width < PHONE_STAGE_WIDTH;
-
-  if (tall) {
+  if (width < PHONE_STAGE_WIDTH) {
     return {
       stage: { x: width * .04, y: height * .035, w: width * .92, h: height * .45 },
       chart: { x: width * .05, y: height * .49, w: width * .90, h: height * .235 },
       ledger: { x: width * .04, y: height * .755, w: width * .92, h: height * .235 },
-      tall,
     };
   }
 
@@ -134,6 +130,5 @@ export function layout(width: number, height: number): Layout {
     stage: { x: width * .04, y: height * .04, w: width * .55, h: height * .69 },
     chart: { x: width * .63, y: height * .05, w: width * .33, h: height * .66 },
     ledger: { x: width * .04, y: height * .77, w: width * .92, h: height * .20 },
-    tall,
   };
 }

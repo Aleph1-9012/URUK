@@ -27,7 +27,7 @@ export function layout(w: number, h: number) {
     stable: { top: (phone ? .315 : .46) * h, cellSize: phone ? .07 * w : Math.min(.065 * w, .08 * h), gap: (phone ? .045 : .04) * w },
     cone: { left: (phone ? .22 : .61) * w, right: (phone ? .82 : .91) * w, top: (phone ? .40 : .38) * h, bottom: .68 * h },
     panel: { center: .5, width: phone ? .92 : .90 },
-    text: { windowCaption: (phone ? .045 : .10) * h + windowSize + (phone ? .035 : .055) * h, profileCaption: (phone ? .75 : .65) * h, stripHeading: .025 * h, historyNotesTop: (phone ? .34 : .43) * h },
+    text: { windowCaption: (phone ? .045 : .10) * h + windowSize + (phone ? .035 : .055) * h, profileCaption: (phone ? .75 : .65) * h },
   };
 }
 

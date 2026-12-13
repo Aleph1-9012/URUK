@@ -15,7 +15,7 @@ export function buildExcessStairsModel() {
 
     // N_c is an integer. The strict inequality N_c < 2Z+1 gives 2Z
     // only for these integer Z examples, not for an arbitrary real charge.
-    return { Z, wall, maxBoundInteger: wall - 1, roomForExtra: wall - 1 - Z };
+    return { Z, wall };
   });
 
   return { kind: 'schematic' as const, positions, depthProfiles, flatFrom: positions[5], wallReadouts };

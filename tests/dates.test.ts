@@ -70,7 +70,7 @@ test('article and index dates follow public content across real Git commits and 
     expect(dates('/results/').modified).toBe('2024-01-02T12:00:00.000Z');
     expect(dates('/about/').modified).toBe('2024-01-01T12:00:00.000Z');
     expect(dates(path, overrides)).toEqual(explicit);
-    expect(dates(path, { family: '003', publishedAt: new Date('2024-02-01') }).modified).toBeUndefined();
+    expect(dates(path, { publishedAt: new Date('2024-02-01') }).modified).toBeUndefined();
 
     const shallow = join(root, 'shallow');
 

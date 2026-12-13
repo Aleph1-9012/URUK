@@ -16,7 +16,7 @@ export type Embedding = { positions: Point[]; edges: Edge[]; adjacency: number[]
 
 export type DualLink = { a: number; b: number; edge: Edge; route: Point[] };
 
-export type FaceSplit = { inside: number[]; outside: number[]; links: DualLink[]; insideLinks: DualLink[]; outsideLinks: DualLink[] };
+export type FaceSplit = { inside: number[]; outside: number[]; links: DualLink[] };
 
 export type CornerCorrespondence = {
   starts: Point[];
@@ -450,8 +450,6 @@ export function faceSplit(embedding: Embedding, tour: readonly number[]): FaceSp
   const boundary = tourEdges(tour);
   const insideSet = new Set(inside);
   const links: DualLink[] = [];
-  const insideLinks: DualLink[] = [];
-  const outsideLinks: DualLink[] = [];
 
   for (const edge of embedding.edges) {
     const key = edgeKey(...edge);
@@ -466,14 +464,10 @@ export function faceSplit(embedding: Embedding, tour: readonly number[]): FaceSp
 
     if (a === undefined || b === undefined || insideSet.has(a) !== insideSet.has(b)) throw new Error('A non-tour edge joins faces on the same side of the cycle.');
 
-    const link = { a, b, edge, route: dualRoute(embedding, a, b, edge) };
-    links.push(link);
-
-    if (insideSet.has(a)) insideLinks.push(link);
-    else outsideLinks.push(link);
+    links.push({ a, b, edge, route: dualRoute(embedding, a, b, edge) });
   }
 
-  return { inside, outside, links, insideLinks, outsideLinks };
+  return { inside, outside, links };
 }
 
 function prismGraph(sides: number): { positions: Point[]; spatial: Point3[]; edges: Edge[] } {

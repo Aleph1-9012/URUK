@@ -24,7 +24,6 @@ export function layout(w: number, h: number) {
       radiusFormulaY: phone ? .355 * h : alternativeTop + alternativeSide + 45,
       commonAreaY: (phone ? .445 : .59) * h,
       commonNumberY: (phone ? .495 : .655) * h,
-      notesY: .74 * h,
     },
   };
 }

@@ -453,9 +453,7 @@ export class FractionRulersFilm {
     const index = time < 51500 ? 0 : time < 52800 ? 1 : time < 54100 ? 2 : time < 55400 ? 3 : 4;
     const record = CEILINGS[index];
 
-    if (!record) return;
-
-    const ended = [50000, 52000, 53300, 54600, 56000][index] ?? 56500;
+    const ended = ([50000, 52000, 53300, 54600, 56000] as const)[index];
     const settled = show * span(time, ended, ended + 200) * (1 - span(time, 60400, 61300));
     this.words(`${record.name.toUpperCase()} · ${record.year}`, box.x + box.w * 0.58, box.y + 0.14, box.w * 0.8, settled, 'ink', true);
     this.words(`CEILING ≈ ${record.value}`, box.x + box.w * 0.58, box.y + 0.23, box.w * 0.65, settled);

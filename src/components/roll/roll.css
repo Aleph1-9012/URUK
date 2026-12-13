@@ -82,8 +82,7 @@ uruk-roll[data-closed] .roll-track { grid-auto-columns: var(--card-width); }
 .roll-card.is-current { background: var(--ink); color: var(--paper); }
 .roll-card.is-current .roll-card__topic { color: var(--paper); }
 .roll-card.is-current .status-sign,
-.roll-card.is-current .review-tag::before,
-.roll-card.is-current .roll-icon { filter: invert(1); }
+.roll-card.is-current .review-tag::before { filter: invert(1); }
 
 .roll-slot { border-left: 1px solid var(--ink); display: flex; min-height: 286px; min-width: 0; padding: 28px 20px; scroll-snap-align: start; }
 .roll-slot p { align-items: center; border: 1.5px dashed rgb(31 31 27 / 35%); color: var(--muted); display: flex; flex: 1; font: italic 1.125rem/1.5rem var(--font-alegreya); justify-content: center; min-width: 0; overflow-wrap: anywhere; padding: 12px 20px; text-align: center; }

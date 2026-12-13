@@ -16,15 +16,13 @@ export type GoldenPair = { a: number; b: number };
 
 export type GoldenAtom = GoldenPair & { multiplicity: number };
 
-export type GoldenRow = { n: number; words: number; maps: number; entropy: number; entropyPerStep: number };
+export type GoldenRow = { n: number; words: number; maps: number; entropyPerStep: number };
 
 export const TERM_COUNT = 14;
 
 export const BIN_COUNT = 64;
 
 export const GOLDEN_LAMBDA = (Math.sqrt(5) - 1) / 2;
-
-export const LAMBDAS = Array.from({ length: 26 }, (_, index) => (40 + 2 * index) / 100);
 
 function validate(lambda: number, terms: number, bins: number): void {
   if (!Number.isFinite(lambda) || lambda <= 0 || lambda >= 1) throw new RangeError('The contracting parameter must lie strictly between zero and one.');
@@ -127,7 +125,7 @@ export function ingredients(lambda: number) {
   validate(lambda, 0, BIN_COUNT);
   const chi = -Math.log(lambda);
 
-  return { chi, symbolEntropy: Math.LN2, conditionalDimension: Math.min(1, Math.LN2 / chi) };
+  return { chi, conditionalDimension: Math.min(1, Math.LN2 / chi) };
 }
 
 export function goldenPairSign(a: number, b: number): -1 | 0 | 1 {
@@ -230,7 +228,7 @@ export function goldenModel(maxTerms = 20) {
     for (const atom of state.values()) weightedLog += atom.multiplicity * Math.log(atom.multiplicity);
 
     const entropy = Math.log(words) - weightedLog / words;
-    rows.push({ n, words, maps: state.size, entropy, entropyPerStep: entropy / n });
+    rows.push({ n, words, maps: state.size, entropyPerStep: entropy / n });
 
     if (n === Math.min(TERM_COUNT, maxTerms)) strip = goldenHistogram(state.values(), n, BIN_COUNT);
   }
@@ -241,7 +239,7 @@ export function goldenModel(maxTerms = 20) {
 }
 
 export function buildOverlapModel() {
-  return { golden: goldenModel(), ingredientRows: LAMBDAS.map(lambda => ({ lambda, ...ingredients(lambda) })) };
+  return { golden: goldenModel() };
 }
 
 export type OverlapModel = ReturnType<typeof buildOverlapModel>;

@@ -139,7 +139,6 @@ export function motionAt(time: number) {
     tube: tubeProgress(time),
     curves: curvesProgress(time),
     envelope: envelopeProgress(time),
-    volumeScan: volumeScanProgress(time),
     scanAmount: scanAmount(time),
     ties: tiesProgress(time),
     claimScope: claimScopeProgress(time),

@@ -72,10 +72,6 @@ export function cycleProgress(time: number): number {
   return smooth(time, 22500, 25500);
 }
 
-export function conjectureProgress(time: number): number {
-  return progress(time, 25500, 28500);
-}
-
 export function cubeProgress(time: number): number {
   return smooth(time, 37750, 40500);
 }
@@ -116,10 +112,6 @@ export function hostOutlineProgress(time: number): number {
   return progress(time, 72500, 75750);
 }
 
-export function samplingProgress(time: number): number {
-  return progress(time, 75750, 77750);
-}
-
 export function leanProgress(time: number): number {
   return progress(time, 79500, 82250);
 }
@@ -147,7 +139,6 @@ export function motionAt(time: number) {
     benchmark: benchmarkProgress(time),
     benchmarkOut: benchmarkReturnProgress(time),
     cycle: cycleProgress(time),
-    conjecture: conjectureProgress(time),
     cube: cubeProgress(time),
     sweep: sweepProgress(time),
     known: knownProgress(time),
@@ -158,7 +149,6 @@ export function motionAt(time: number) {
     claim: claimProgress(time),
     claimGauge: claimGaugeProgress(time),
     hostOutline: hostOutlineProgress(time),
-    sampling: samplingProgress(time),
     lean: leanProgress(time),
     notApproval: notApprovalProgress(time),
     review: reviewProgress(time),

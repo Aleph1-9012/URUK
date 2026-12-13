@@ -4,7 +4,7 @@ export type SlopeMark = PrimitiveSlope & { label: string; angle: number; x: numb
 
 export type WindowSlope = SlopeMark & { niWu: boolean; hanselman: boolean; dlme: boolean; oppositeIndex: number };
 
-export type TorusCurvePoint = { t: number; longitude: number; meridian: number; x: number; y: number; z: number };
+export type TorusCurvePoint = { t: number; x: number; y: number; z: number };
 
 export function normalizeSlope(p: number, q: number): PrimitiveSlope {
   if (!Number.isSafeInteger(p) || !Number.isSafeInteger(q) || (p === 0 && q === 0)) throw new RangeError('A slope needs two safe integer coefficients, not both zero.');
@@ -56,7 +56,7 @@ export function torusCurve(input: PrimitiveSlope, steps = 384) {
     const theta = index === steps ? 0 : 2 * Math.PI * longitude;
     const phi = index === steps ? 0 : 2 * Math.PI * meridian;
     const radial = majorRadius + minorRadius * Math.cos(phi);
-    points.push({ t, longitude, meridian, x: radial * Math.cos(theta), y: radial * Math.sin(theta), z: minorRadius * Math.sin(phi) });
+    points.push({ t, x: radial * Math.cos(theta), y: radial * Math.sin(theta), z: minorRadius * Math.sin(phi) });
   }
 
   return {
@@ -64,8 +64,6 @@ export function torusCurve(input: PrimitiveSlope, steps = 384) {
     majorRadius,
     minorRadius,
     points,
-    liftedEndpoint: { longitude: slope.q, meridian: slope.p },
-    windingCounts: { longitude: slope.q, meridian: Math.abs(slope.p) },
     intersections: { withMeridian: slope.q, withLongitude: Math.abs(slope.p) },
   };
 }
@@ -74,7 +72,6 @@ export function buildLastSlopesModel() {
   const bound = 13;
   const window: WindowSlope[] = [];
   const stages: Record<'window' | 'niWu' | 'hanselman' | 'dlme', number[]> = { window: [], niWu: [], hanselman: [], dlme: [] };
-  const oppositePairs: { positiveIndex: number; negativeIndex: number }[] = [];
 
   for (let p = 1; p <= bound; p++) {
     for (let q = 1; q <= bound; q++) {
@@ -97,8 +94,6 @@ export function buildLastSlopesModel() {
         if (hanselman) stages.hanselman.push(index);
         if (dlme) stages.dlme.push(index);
       }
-
-      oppositePairs.push({ positiveIndex, negativeIndex });
     }
   }
 
@@ -116,7 +111,6 @@ export function buildLastSlopesModel() {
     window,
     stages,
     counts: { window: stages.window.length, niWu: stages.niWu.length, hanselman: stages.hanselman.length, daemiLidmanMillerEismeier: stages.dlme.length },
-    oppositePairs,
     lastSlopes,
     special: { zero: slopeMark({ p: 0, q: 1 }), infinity: slopeMark({ p: 1, q: 0 }) },
     examples: { one: slopeMark({ p: 1, q: 1 }), two: slopeMark({ p: 2, q: 1 }), half: slopeMark({ p: 1, q: 2 }), negativeTwo: slopeMark({ p: -2, q: 1 }) },

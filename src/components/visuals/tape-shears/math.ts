@@ -26,9 +26,7 @@ export type BranchStage = {
   readonly kind: 'source' | 'translation' | 'U' | 'L';
   readonly matrix: Matrix2;
   readonly translation: ExactPoint;
-  readonly exactCorners: readonly ExactPoint[];
   readonly corners: readonly Point[];
-  readonly exactMarker: ExactPoint;
   readonly marker: Point;
   readonly area: Fraction;
 };
@@ -36,7 +34,6 @@ export type BranchStage = {
 export type HistoryRecord = {
   readonly input: readonly TapeSymbol[];
   readonly source: Point;
-  readonly exactSource: ExactPoint;
   readonly target: Point;
   readonly exactTarget: ExactPoint;
   readonly h: Fraction;
@@ -256,7 +253,7 @@ function computeTapeShearsModel() {
       marker = applyAffine(marker, linear, translation);
     }
 
-    stages.push(Object.freeze({ index: stages.length, label, kind, matrix: linear, translation, exactCorners: corners, corners: Object.freeze(corners.map(pointNumbers)), exactMarker: marker, marker: pointNumbers(marker), area: polygonArea(corners) }));
+    stages.push(Object.freeze({ index: stages.length, label, kind, matrix: linear, translation, corners: Object.freeze(corners.map(pointNumbers)), marker: pointNumbers(marker), area: polygonArea(corners) }));
   }
 
   append('SOURCE', 'source', identity, exactPoint(ZERO, ZERO));
@@ -293,7 +290,7 @@ function computeTapeShearsModel() {
       historyGroups.push({ target: pointNumbers(exactTarget), exactTarget, records: [] });
     }
 
-    const record = Object.freeze({ input, source: pointNumbers(exactSource), exactSource, target: pointNumbers(exactTarget), exactTarget, h, history: fractionNumber(h), group });
+    const record = Object.freeze({ input, source: pointNumbers(exactSource), target: pointNumbers(exactTarget), exactTarget, h, history: fractionNumber(h), group });
     const bucket = historyGroups[group];
 
     if (!bucket) throw new Error('Every input needs its exact output group.');

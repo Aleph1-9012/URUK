@@ -78,12 +78,6 @@
   white-space: nowrap;
 }
 
-.plate-readout sup,
-.plate-track__end sup {
-  font-size: 0.75em;
-  line-height: 0;
-}
-
 .plate-track {
   cursor: pointer;
   height: 36px;

@@ -32,7 +32,6 @@ export interface Box {
 export interface Layout {
   sheet: Box;
   exponent: Box;
-  dial: Box;
   tall: boolean;
 }
 
@@ -43,7 +42,6 @@ export function layout(width: number, height: number): Layout {
     return {
       sheet: { x: width * .04, y: height * .035, w: width * .92, h: height * .535 },
       exponent: { x: width * .05, y: height * .61, w: width * .90, h: height * .35 },
-      dial: { x: width * .31, y: height * .575, w: width * .38, h: height * .20 },
       tall,
     };
   }
@@ -51,7 +49,6 @@ export function layout(width: number, height: number): Layout {
   return {
     sheet: { x: width * .035, y: height * .045, w: width * .565, h: height * .90 },
     exponent: { x: width * .635, y: height * .08, w: width * .33, h: height * .84 },
-    dial: { x: width * .65, y: height * .15, w: width * .30, h: height * .42 },
     tall,
   };
 }

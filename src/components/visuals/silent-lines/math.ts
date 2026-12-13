@@ -3,7 +3,7 @@ import {
   REFERENCE_GRID, SCATTER, type Mode, type ModeReference,
 } from './data';
 
-export type { Mode, ModeSign, ModeReference, ScatterRow } from './data';
+export type { Mode, ModeReference } from './data';
 
 export type Point = { x: number; y: number };
 

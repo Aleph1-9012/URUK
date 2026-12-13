@@ -40,7 +40,7 @@ interface Revision {
   date: string;
 }
 
-type ArticleDates = Pick<z.output<typeof result>, 'family' | 'publishedAt' | 'updatedAt'>;
+type ArticleDates = Pick<z.output<typeof result>, 'publishedAt' | 'updatedAt'>;
 
 // Read first-parent history in bulk. A shallow boundary looks like one commit
 // creating every page, so even the apparent first publication is unreliable.

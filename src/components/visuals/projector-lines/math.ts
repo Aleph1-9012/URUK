@@ -172,7 +172,7 @@ export function orthogonalSimplex() {
     }
   }
 
-  return { axes, projectors, vertices, edges, affineDimension: 3, ambientDimension: traceOneDimension(4) };
+  return { vertices, edges };
 }
 
 export function buildProjectorModel() {

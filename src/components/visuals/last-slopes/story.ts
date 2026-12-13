@@ -84,10 +84,6 @@ export function comparisonThreadProgress(time: number): number {
   return progress(time, 31000, 34500);
 }
 
-export function cosmeticProgress(time: number): number {
-  return progress(time, 36500, 39000);
-}
-
 export function windowProgress(time: number): number {
   return progress(time, 40000, 44000);
 }
@@ -96,16 +92,8 @@ export function niWuProgress(time: number): number {
   return smooth(time, 44000, 52000);
 }
 
-export function niWuReadoutProgress(time: number): number {
-  return progress(time, 52000, 55000);
-}
-
 export function hanselmanProgress(time: number): number {
   return smooth(time, 56500, 61000);
-}
-
-export function hanselmanReadoutProgress(time: number): number {
-  return progress(time, 61000, 63000);
 }
 
 export function instantonProgress(time: number): number {
@@ -158,12 +146,9 @@ export function motionAt(time: number) {
     comparisonCross: comparisonCrossProgress(time),
     question: questionProgress(time),
     comparisonThread: comparisonThreadProgress(time),
-    cosmetic: cosmeticProgress(time),
     window: windowProgress(time),
     niWu: niWuProgress(time),
-    niWuReadout: niWuReadoutProgress(time),
     hanselman: hanselmanProgress(time),
-    hanselmanReadout: hanselmanReadoutProgress(time),
     instanton: instantonProgress(time),
     lastMarker: lastMarkerProgress(time),
     lastCurves: lastCurvesProgress(time),

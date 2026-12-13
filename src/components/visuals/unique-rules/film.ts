@@ -221,7 +221,7 @@ export class UniqueRulesFilm {
     const intro = fade(t, 3900, 4700, 9000, 9600);
     this.words('OFF → ON    ON → OFF\nONE REPLY EACH', center.x, keyY + 35, this.width * .43, intro, 'blue');
 
-    if (maxCut > .01 && !this.tall) this.words('BEST CUT: 9 OF 12', center.x, keyY + 25, this.width * (this.tall ? .8 : .43), maxCut, 'blue');
+    if (maxCut > .01 && !this.tall) this.words('BEST CUT: 9 OF 12', center.x, keyY + 25, this.width * .43, maxCut, 'blue');
   }
 
   private gauge(): void {

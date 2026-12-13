@@ -42,9 +42,9 @@ function introduction(pen: CanvasRenderingContext2D, box: Box, time: number, col
     return;
   }
 
-  text(pen, title, x, box.y + box.h * .15, tall ? 21 : 29, box.w - 6, colors);
-  text(pen, caption, x, box.y + box.h * .33, tall ? 11 : 15, box.w - 6, colors);
-  text(pen, note, x, box.y + box.h * .49, tall ? 10 : 13, box.w - 6, colors);
+  text(pen, title, x, box.y + box.h * .15, 29, box.w - 6, colors);
+  text(pen, caption, x, box.y + box.h * .33, 15, box.w - 6, colors);
+  text(pen, note, x, box.y + box.h * .49, 13, box.w - 6, colors);
 }
 
 function chartHeader(pen: CanvasRenderingContext2D, box: Box, time: number, colors: Colors, tall: boolean): void {
@@ -66,17 +66,17 @@ function chartHeader(pen: CanvasRenderingContext2D, box: Box, time: number, colo
     return;
   }
 
-  text(pen, title, x, box.y + 6, tall ? 11 : 14, box.w - 6, colors);
+  text(pen, title, x, box.y + 6, 14, box.w - 6, colors);
 
   if (time >= 87250) {
-    text(pen, 'LEAN: IN THE CATALOGUE', x, box.y + 24, tall ? 9 : 12, box.w - 6, colors);
-    text(pen, 'A KERNEL CHECK IS NOT A READING', x, box.y + 42, tall ? 8.5 : 11, box.w - 6, colors);
+    text(pen, 'LEAN: IN THE CATALOGUE', x, box.y + 24, 12, box.w - 6, colors);
+    text(pen, 'A KERNEL CHECK IS NOT A READING', x, box.y + 42, 11, box.w - 6, colors);
   } else if (time >= 73750) {
     const phase = isolatePhase(time);
-    text(pen, phase === 'extended' ? 'ADDED ISOLATES · SAME COLOURS NEEDED' : phase === 'none' ? 'INDEPENDENT-SET HARDNESS IS STRONGER' : 'LONE DOTS IN TRANSIT', x, box.y + 26, tall ? 9 : 12, box.w - 6, colors);
-  } else if (time >= 55000) text(pen, 'A HARDNESS CLAIM FOR GROWING INPUTS', x, box.y + 26, tall ? 9 : 12, box.w - 6, colors);
-  else if (time >= 39750) text(pen, 'EVERY FIXED PALETTE · ASYMPTOTIC', x, box.y + 26, tall ? 9 : 12, box.w - 6, colors);
-  else text(pen, 'GROWING PALETTE · FIXED-PALETTE HARDNESS', x, box.y + 26, tall ? 9 : 12, box.w - 6, colors);
+    text(pen, phase === 'extended' ? 'ADDED ISOLATES · SAME COLOURS NEEDED' : phase === 'none' ? 'INDEPENDENT-SET HARDNESS IS STRONGER' : 'LONE DOTS IN TRANSIT', x, box.y + 26, 12, box.w - 6, colors);
+  } else if (time >= 55000) text(pen, 'A HARDNESS CLAIM FOR GROWING INPUTS', x, box.y + 26, 12, box.w - 6, colors);
+  else if (time >= 39750) text(pen, 'EVERY FIXED PALETTE · ASYMPTOTIC', x, box.y + 26, 12, box.w - 6, colors);
+  else text(pen, 'GROWING PALETTE · FIXED-PALETTE HARDNESS', x, box.y + 26, 12, box.w - 6, colors);
 }
 
 function axes(pen: CanvasRenderingContext2D, plot: Box, colors: Colors, place: Place, tall: boolean): void {

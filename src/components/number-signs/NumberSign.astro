@@ -22,7 +22,7 @@ const image = assets[unit];
 ---
 
 <span
-  class:list={['number-sign', `number-sign--${mode}`, `number-sign--${unit}`, `number-sign--${mode}-${unit}`]}
+  class:list={['number-sign', mode === 'tablet' ? 'number-sign--tablet' : `number-sign--${mode}-${unit}`]}
   style={style}
   aria-hidden="true"
 >

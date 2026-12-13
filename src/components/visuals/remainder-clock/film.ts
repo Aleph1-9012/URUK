@@ -253,11 +253,12 @@ function drawUnrolledClock(pen: CanvasRenderingContext2D, box: Box, time: number
     const x = left + cumulative / total * width;
     const next = left + (cumulative + Math.log(factor)) / total * width;
     line(pen, x, cy - 7 * amount, x, cy + 7 * amount);
-    const labelX = index < 3 ? left + index * (tall ? 29 : 43) : (x + next) / 2;
 
     if (amount === 1 && !tall) {
+      const labelX = index < 3 ? left + index * 43 : (x + next) / 2;
+
       line(pen, (x + next) / 2, cy - 5, labelX, cy - 22);
-      text(pen, labels[index] ?? 'Q', labelX, cy - 28, tall ? 11 : 17, 35, colors);
+      text(pen, labels[index] ?? 'Q', labelX, cy - 28, 17, 35, colors);
     }
 
     cumulative += Math.log(factor);

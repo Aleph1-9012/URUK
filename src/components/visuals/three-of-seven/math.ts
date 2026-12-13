@@ -12,8 +12,6 @@ export type OverlapPair = {
   first: number;
   second: number;
   values: number[][];
-  maxBiasError: number;
-  maxProbabilitySumError: number;
 };
 
 export type BasisFamily = {
@@ -177,7 +175,7 @@ function family(dimension: BasisFamily['dimension'], bases: MeasurementBasis[]):
         maxProbabilitySumError = Math.max(maxProbabilitySumError, Math.abs(rowSum - 1), Math.abs(columnSum - 1));
       }
 
-      pairs.push({ first, second, values, maxBiasError, maxProbabilitySumError });
+      pairs.push({ first, second, values });
       errors.maxUnbiasedError = Math.max(errors.maxUnbiasedError, maxBiasError);
       errors.maxProbabilitySumError = Math.max(errors.maxProbabilitySumError, maxProbabilitySumError);
     }

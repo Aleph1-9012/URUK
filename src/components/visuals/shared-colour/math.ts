@@ -23,8 +23,6 @@ export type SpacedConfiguration = Configuration & {
   readonly colour: Ink;
   readonly R: number;
   readonly D: number;
-  readonly limit: number;
-  readonly trials: number;
 };
 
 function positiveInteger(n: number): void {
@@ -165,14 +163,11 @@ export function searchSpaced(m: number, limit: number, R = 2, D = 1): SpacedConf
 
   positiveInteger(limit);
   separationThreshold([], R, D);
-  let trials = 0;
 
   function extend(prefix: readonly number[], target: Ink): Configuration | null {
     const lower = separationThreshold(prefix, R, D) + 1;
 
     for (let candidate = lower; candidate < limit; candidate++) {
-      trials++;
-
       if (colour(candidate) !== target) continue;
 
       const next = configuration([...prefix, candidate]);
@@ -191,7 +186,7 @@ export function searchSpaced(m: number, limit: number, R = 2, D = 1): SpacedConf
   for (const target of [0, 1] as const) {
     const found = extend([], target);
 
-    if (found && found.colour === target) return { ...found, colour: target, R, D, limit, trials };
+    if (found && found.colour === target) return { ...found, colour: target, R, D };
   }
 
   throw new RangeError('The specified finite search range contains no qualifying set.');

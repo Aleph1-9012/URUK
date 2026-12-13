@@ -138,20 +138,20 @@ function chart(pen: CanvasRenderingContext2D, box: Box, time: number, colors: Co
     return;
   }
 
-  const legendY = plot.y + plot.h + (tall ? 31 : 41);
+  const legendY = plot.y + plot.h + 41;
 
   if (time < 71500) {
     place('all-bound', box.x + box.w * .27, legendY);
     place('meet-bound', box.x + box.w * .77, legendY);
-    text(pen, 'EVERY SELECTION', box.x + box.w * .27, legendY + (tall ? 19 : 26), tall ? 8 : 11, box.w * .46, colors);
-    text(pen, 'MEET IN MIDDLE · 1974', box.x + box.w * .77, legendY + (tall ? 19 : 26), tall ? 8 : 11, box.w * .46, colors);
+    text(pen, 'EVERY SELECTION', box.x + box.w * .27, legendY + 26, 11, box.w * .46, colors);
+    text(pen, 'MEET IN MIDDLE · 1974', box.x + box.w * .77, legendY + 26, 11, box.w * .46, colors);
   } else {
     place('meet-bound', box.x + box.w * .27, legendY);
     place('claim-bound', box.x + box.w * .77, legendY);
 
     if (time >= 78500) {
-      const humanY = legendY + (tall ? 22 : 31);
-      text(pen, 'LI–YE', box.x + box.w * .17, humanY, tall ? 8.5 : 12, box.w * .27, colors);
+      const humanY = legendY + 31;
+      text(pen, 'LI–YE', box.x + box.w * .17, humanY, 12, box.w * .27, colors);
       place('human-bound', box.x + box.w * .64, humanY);
     }
   }
@@ -185,18 +185,18 @@ export function drawPanels(pen: CanvasRenderingContext2D, box: Box, time: number
   }
 
   if (time < 41250) {
-    text(pen, words.title, x, box.y + (tall ? 29 : 83), tall ? 21 : 30, box.w - 6, colors);
-    text(pen, words.caption, x, box.y + (tall ? 69 : 137), tall ? 11 : 16, box.w - 6, colors);
+    text(pen, words.title, x, box.y + 83, 30, box.w - 6, colors);
+    text(pen, words.caption, x, box.y + 137, 16, box.w - 6, colors);
 
-    if (words.note) text(pen, words.note, x, box.y + (tall ? 102 : 180), tall ? 10 : 14, box.w - 6, colors);
+    if (words.note) text(pen, words.note, x, box.y + 180, 14, box.w - 6, colors);
 
     return;
   }
 
-  text(pen, words.title, x, box.y + (tall ? 5 : 15), tall ? 11.5 : 19, box.w - 6, colors);
-  text(pen, words.caption, x, box.y + (tall ? 25 : 46), tall ? time >= 86000 && time < 93000 ? 12 : 9 : 14, box.w - 6, colors);
+  text(pen, words.title, x, box.y + 15, 19, box.w - 6, colors);
+  text(pen, words.caption, x, box.y + 46, 14, box.w - 6, colors);
 
-  if (words.note) text(pen, words.note, x, box.y + (tall ? 40 : 68), tall ? 8.5 : 12, box.w - 6, colors);
+  if (words.note) text(pen, words.note, x, box.y + 68, 12, box.w - 6, colors);
 
   chart(pen, box, time, colors, place, tall);
 }

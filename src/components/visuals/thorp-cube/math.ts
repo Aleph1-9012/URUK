@@ -4,18 +4,12 @@ export type ConditionalFrame = {
   step: number;
   /** Direction for the next transition, from this frame to step + 1. */
   activeBit: number;
-  exposedPhysical: number;
   exposedCube: number;
-  partnerPhysical: number;
   partnerCube: number;
   lawPhysical: number[];
   lawCube: number[];
-  centeredPhysical: number[];
   centeredCube: number[];
   energy: number;
-  blockedMass: number;
-  /** The one-free input contribution L_s, before the next coin is revealed. */
-  blockedEnergy: number;
 };
 
 export const OPENING_COINS = [1, 0, 0, 1] as const satisfies readonly Coin[];
@@ -139,17 +133,12 @@ function conditionalFrame(d: number, step: number, exposed: number, law: number[
   return {
     step,
     activeBit: activeBit(d, step),
-    exposedPhysical: exposed,
     exposedCube: cubePosition(exposed, d, step),
-    partnerPhysical: partner,
     partnerCube: cubePosition(partner, d, step),
     lawPhysical: law,
     lawCube: inCubeFrame(law, d, step),
-    centeredPhysical: centered,
     centeredCube: inCubeFrame(centered, d, step),
     energy,
-    blockedMass: law[partner] ?? 0,
-    blockedEnergy: (centered[partner] ?? 0) ** 2,
   };
 }
 

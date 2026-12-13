@@ -330,10 +330,9 @@ export class FiveColoursFilm {
     for (const tile of TILES) {
       if (Math.max(Math.abs(tile.q), Math.abs(tile.r), Math.abs(tile.q + tile.r)) > reach) continue;
 
-      const vertices = hexVertices(tile.q, tile.r);
       const path = new Path2D();
 
-      for (const [i, p] of vertices.entries()) {
+      for (const [i, p] of tile.vertices.entries()) {
         const x = origin.x + p.x * unit;
         const y = origin.y - p.y * unit;
 

@@ -3,7 +3,7 @@ import data from './data.json';
 
 export type AP3 = readonly [number, number, number];
 
-export type R3Result = { n: number; size: number; witness: number[]; visited: number };
+type R3Result = { n: number; size: number; witness: number[] };
 
 export type Completion = { added: number; progression: AP3; all: AP3[] };
 
@@ -63,11 +63,8 @@ export function r3(n: number): R3Result {
 
   const chosen: number[] = [];
   let witness: number[] = [];
-  let visited = 0;
 
   function visit(next: number): void {
-    visited++;
-
     if (chosen.length + n - next + 1 <= witness.length) return;
 
     if (next > n) {
@@ -107,7 +104,7 @@ export function r3(n: number): R3Result {
 
   visit(1);
 
-  return { n, size: witness.length, witness, visited };
+  return { n, size: witness.length, witness };
 }
 
 function popcount(value: number): number {

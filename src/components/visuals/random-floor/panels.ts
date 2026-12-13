@@ -27,7 +27,7 @@ export function layout(w: number, h: number) {
     triples: { left: (phone ? .10 : .06) * w, right: (phone ? .90 : .65) * w, top: (phone ? .07 : .08) * h, bottom: (phone ? .35 : .53) * h },
     sweep: { left: (phone ? .08 : .06) * w, right: (phone ? .92 : .65) * w, top: (phone ? .34 : .49) * h, bottom: (phone ? .39 : .55) * h },
     panel: { center: .5, width: phone ? .92 : .90 },
-    text: { patternHeading: .035 * h, hostHeading: .035 * h, gaugeHeading: (phone ? .405 : .055) * h, earlyNotes: .60 * h, claimNotes: .62 * h },
+    text: { patternHeading: .035 * h, hostHeading: .035 * h },
   };
 }
 

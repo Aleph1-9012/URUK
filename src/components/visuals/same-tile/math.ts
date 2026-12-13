@@ -10,7 +10,7 @@ export type CoverageCell = GridPoint & { count: number };
 
 export type WindowCoverage = { cells: CoverageCell[]; exact: boolean; missing: GridPoint[]; overlaps: GridPoint[] };
 
-export type PeriodWitness = { source: GridPoint; target: GridPoint; sourceShift: number; targetShift: number };
+export type PeriodWitness = { source: GridPoint; target: GridPoint };
 
 export type FinitePeriod = { vector: GridPoint; comparisons: number; holds: boolean | null; witness: PeriodWitness | null };
 
@@ -112,7 +112,7 @@ export function finitePeriod(shifts: readonly number[], vector: GridPoint, windo
       comparisons++;
 
       if (modulus(x + vector.x - targetShift, 2) === 0) continue;
-      if (!witness) witness = { source: { x, y: row }, target: { x: x + vector.x, y: targetRow }, sourceShift, targetShift };
+      if (!witness) witness = { source: { x, y: row }, target: { x: x + vector.x, y: targetRow } };
     }
   }
 

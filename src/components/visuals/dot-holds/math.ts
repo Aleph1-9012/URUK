@@ -18,7 +18,7 @@ export type GraphSnapshot = { arcs: Arc[]; vertices: VertexData[]; holders: numb
 
 export type PairCandidate = { pair: Arc; from: PairDirection; to: PairDirection; holders: number[]; sinks: number[]; score: GraphScore };
 
-export type AdversaryAudit = { currentScore: GraphScore; best: PairCandidate; candidates: number; improves: boolean };
+export type AdversaryAudit = { best: PairCandidate; candidates: number; improves: boolean };
 
 export type ExhaustiveResult = { n: number; total: number; withoutHolder: number; holderHistogram: number[]; sinkHistogram: number[]; firstCounterexample: Arc[] | null };
 
@@ -169,7 +169,7 @@ export function bestPairChange(n: number, arcs: readonly Arc[]): AdversaryAudit 
 
   if (best === null) throw new RangeError('The adversary needs at least two vertices.');
 
-  return { currentScore: current.score, best, candidates, improves: scoreLess(best.score, current.score) };
+  return { best, candidates, improves: scoreLess(best.score, current.score) };
 }
 
 /** All three possibilities (absent, forward, backward) for each of ten pairs. */
@@ -311,7 +311,7 @@ export function createHoldModel() {
   const rule = { fraction, vertex: ruleVertex.vertex, firstCount: ruleVertex.firstCount, secondCount: ruleVertex.secondCount, threshold: fraction * ruleVertex.firstCount };
   const cycle = analyseGraph(2, [[0, 1], [1, 0]]);
 
-  return { n, positions, history, initial, final, audits, focus, cycle, rule, exhaustive, allOn5: exhaustive.total };
+  return { n, positions, history, initial, final, audits, focus, cycle, rule, exhaustive };
 }
 
 export type GraphModel = ReturnType<typeof createHoldModel>;

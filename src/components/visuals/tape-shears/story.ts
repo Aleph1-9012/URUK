@@ -54,10 +54,6 @@ export function detectorProgress(time: number): number {
   return progress(time, 4000, 6000);
 }
 
-export function programProgress(time: number): number {
-  return smooth(time, 6000, 8000);
-}
-
 export function questionProgress(time: number): number {
   return smooth(time, 9000, 12500);
 }
@@ -134,14 +130,6 @@ export function claimProgress(time: number): number {
   return progress(time, 58500, 61000);
 }
 
-export function fixedProgress(time: number): number {
-  return progress(time, 62000, 65000);
-}
-
-export function inputForceProgress(time: number): number {
-  return progress(time, 65000, 68250);
-}
-
 export function smoothProgress(time: number): number {
   return progress(time, 70000, 73500);
 }
@@ -172,7 +160,6 @@ export function motionAt(time: number) {
     fluid: fluidProgress(time),
     mark: markProgress(time),
     detector: detectorProgress(time),
-    program: programProgress(time),
     question: questionProgress(time),
     loader: loaderProgress(time),
     sheet: sheetProgress(time),
@@ -192,8 +179,6 @@ export function motionAt(time: number) {
     historyLift: historyLiftProgress(time),
     overviewReturn: overviewReturnProgress(time),
     claim: claimProgress(time),
-    fixed: fixedProgress(time),
-    inputForce: inputForceProgress(time),
     smooth: smoothProgress(time),
     scope: scopeProgress(time),
     unreviewed: unreviewedProgress(time),

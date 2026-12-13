@@ -1,4 +1,4 @@
-import { CIRCLE_RADIUS, CONE_BLOCKS, FINITE_DIFFERENCE_STEP, FLAT_WALL_INPUTS, ODE_ABSCISSA } from './data';
+import { CIRCLE_RADIUS, CONE_BLOCKS, FINITE_DIFFERENCE_STEP, FLAT_WALL_INPUTS } from './data';
 
 export type Point = { readonly x: number; readonly y: number };
 
@@ -51,15 +51,6 @@ export function laplacianResidual(field: ScalarField, point: Point, h: number = 
   const laplacian = (field({ x: point.x + h, y: point.y }) + field({ x: point.x - h, y: point.y }) + field({ x: point.x, y: point.y + h }) + field({ x: point.x, y: point.y - h }) - 4 * value) / (h * h);
 
   return laplacian - (value * value * value - value);
-}
-
-export function odeResidual(s: number, h: number = FINITE_DIFFERENCE_STEP): number {
-  if (!(h > 0) || !Number.isFinite(h)) throw new RangeError('The finite-difference step must be finite and positive.');
-
-  const value = profile(s);
-  const second = (profile(s + h) - 2 * value + profile(s - h)) / (h * h);
-
-  return second - (value * value * value - value);
 }
 
 export function circularValue(point: Point, radius: number = CIRCLE_RADIUS): number {
@@ -118,11 +109,6 @@ export function conePoint(a: Vector4, b: Vector4) {
 }
 
 function computeFlatWallsModel() {
-  const odeSamples = ODE_ABSCISSA.map(s => ({ s, value: profile(s), residual: odeResidual(s) }));
-  let odeMaximum = 0;
-
-  for (const row of odeSamples) odeMaximum = Math.max(odeMaximum, Math.abs(row.residual));
-
   const walls = FLAT_WALL_INPUTS.map(input => {
     const e = direction(input.theta);
     const samples = input.samples.map(([x, y]) => {
@@ -143,12 +129,11 @@ function computeFlatWallsModel() {
     profile: Array.from({ length: 161 }, (_, index) => {
       const s = -4 + index / 20;
 
-      return { s, value: profile(s), first: profilePrime(s), second: profileSecond(s) };
+      return { s, value: profile(s) };
     }),
-    ode: { step: FINITE_DIFFERENCE_STEP, samples: odeSamples, maximumResidual: odeMaximum },
     walls,
-    circle: { radius: CIRCLE_RADIUS, point: circlePoint, value: circularValue(circlePoint), finiteDifferenceResidual: circularResidual(circlePoint), analyticResidual: circularAnalyticResidual(circlePoint), wallResidualFormula: 1 / (CIRCLE_RADIUS * Math.SQRT2), nonsmoothOrigin: true },
-    cone: { points: conePoints, projection: 'two block norms, not a literal plane slice' },
+    circle: { finiteDifferenceResidual: circularResidual(circlePoint) },
+    cone: { points: conePoints },
   };
 }
 

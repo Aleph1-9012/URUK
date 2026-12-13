@@ -13,7 +13,7 @@ export type Place = (id: string, x: number, y: number, opacity?: number) => void
 
 export type CubeLayout = { center: Point; scale: number; pointRadius: number };
 
-export type TallyLayout = { x: number; y: number; pitch: number; rowGap: number; columns: number; cellSize: number; barHeight: number };
+export type TallyLayout = { x: number; y: number; pitch: number; rowGap: number; columns: number; barHeight: number };
 
 export function cubeLayout(box: Box, tall: boolean): CubeLayout {
   if (tall) {
@@ -23,11 +23,11 @@ export function cubeLayout(box: Box, tall: boolean): CubeLayout {
     return { center: { x: box.x + box.w / 2, y: (top + bottom) / 2 }, scale: Math.min(box.w / 6.8, (bottom - top) / 6.35), pointRadius: 1.35 };
   }
 
-  const top = box.y + (tall ? 35 : 42);
-  const bottom = box.y + box.h * .70 - (tall ? 14 : 18);
+  const top = box.y + 42;
+  const bottom = box.y + box.h * .70 - 18;
   const height = bottom - top;
 
-  return { center: { x: box.x + box.w / 2, y: (top + bottom) / 2 }, scale: Math.min(box.w / 6.8, height / 6.35), pointRadius: tall ? 1.35 : 1.8 };
+  return { center: { x: box.x + box.w / 2, y: (top + bottom) / 2 }, scale: Math.min(box.w / 6.8, height / 6.35), pointRadius: 1.8 };
 }
 
 export function comparisonBoxes(box: Box, amount: number): { grid: Box; random: Box } {
@@ -52,13 +52,13 @@ export function tallyLayout(box: Box, tall: boolean): TallyLayout {
 
     const extra = Math.max(0, box.h - 302);
 
-    return { x: box.x + box.w * .03, y: box.y + 222 + extra * .5, pitch, rowGap: 16 + extra * .15, columns: 12, cellSize: Math.min(6, pitch * .65), barHeight: Math.min(24, 6 + extra * .08) };
+    return { x: box.x + box.w * .03, y: box.y + 222 + extra * .5, pitch, rowGap: 16 + extra * .15, columns: 12, barHeight: Math.min(24, 6 + extra * .08) };
   }
 
-  const columns = tall ? 24 : 48;
+  const columns = 48;
   const pitch = box.w * .94 / columns;
 
-  return { x: box.x + box.w * .03, y: box.y + box.h * .80, pitch, rowGap: tall ? 32 : 0, columns, cellSize: Math.min(6, pitch * .65), barHeight: tall ? 16 : 24 };
+  return { x: box.x + box.w * .03, y: box.y + box.h * .80, pitch, rowGap: 0, columns, barHeight: 24 };
 }
 
 export function tallyPoint(squared: number, geometry: TallyLayout): Point {
@@ -70,7 +70,7 @@ export function tallyPoint(squared: number, geometry: TallyLayout): Point {
 export function ladderBox(box: Box, tall: boolean): Box {
   if (tall) return { x: box.x + 25, y: box.y + 54, w: box.w - 34, h: Math.max(124, ratioChartBox(box, true).y - box.y - 106) };
 
-  return { x: box.x + (tall ? 27 : 30), y: box.y + box.h * .11, w: box.w - (tall ? 41 : 46), h: box.h * .48 };
+  return { x: box.x + 30, y: box.y + box.h * .11, w: box.w - 46, h: box.h * .48 };
 }
 
 export function ladderPoint(exponent: number, plot: Box): Point {
@@ -88,7 +88,7 @@ export function ratioChartBox(box: Box, tall: boolean): Box {
     return { x: box.x + 25, y: box.y + box.h - 49 - height, w: box.w - 38, h: height };
   }
 
-  return { x: box.x + (tall ? 27 : 30), y: box.y + box.h * .70, w: box.w - (tall ? 43 : 46), h: box.h * (tall ? .17 : .20) };
+  return { x: box.x + 30, y: box.y + box.h * .70, w: box.w - 46, h: box.h * .20 };
 }
 
 export function ratioPoint(t: number, ratio: number, plot: Box): Point {

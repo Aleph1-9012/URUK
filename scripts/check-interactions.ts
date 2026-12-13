@@ -21,7 +21,6 @@ async function filmState(page: Page) {
       duration: Number(range?.max),
       cue: cues.findIndex((cue) => cue.classList.contains('is-active')),
       cueCount: cues.length,
-      previousDisabled: document.querySelector<HTMLButtonElement>('[data-film-previous]')?.disabled,
       nextDisabled: document.querySelector<HTMLButtonElement>('[data-film-next]')?.disabled,
       play: document.querySelector('[data-play-label]')?.textContent,
       announcement: document.querySelector('[data-film-status]')?.textContent,

@@ -91,10 +91,6 @@ export function exponentArc(time: number): number {
   return progress(time, 19000, 21000);
 }
 
-export function bothPair(time: number): number {
-  return smooth(time, 23500, 24750);
-}
-
 export function bothArcs(time: number): number {
   return progress(time, 24750, 25750) * (1 - smooth(time, 25750, 26500));
 }
@@ -127,10 +123,6 @@ export function scaleReturn(time: number): number {
   return smooth(time, 55000, 57500);
 }
 
-export function scaleExplanation(time: number): number {
-  return progress(time, 50000, 51500);
-}
-
 export function tripleReveal(time: number): number {
   return smooth(time, 59500, 62000);
 }
@@ -155,10 +147,6 @@ export function unionCount(time: number): number {
   return progress(time, 69250, 70500);
 }
 
-export function finiteScopeProgress(time: number): number {
-  return progress(time, 71500, 73500);
-}
-
 export function reviewProgress(time: number): number {
   return progress(time, 80250, 81500);
 }
@@ -176,7 +164,6 @@ export function motionAt(time: number) {
     sumReveal: sumReveal(time),
     exponentLift: exponentLift(time),
     exponentArc: exponentArc(time),
-    bothPair: bothPair(time),
     bothArcs: bothArcs(time),
     historical: historicalProgress(time),
     slots: slotsProgress(time),
@@ -185,14 +172,12 @@ export function motionAt(time: number) {
     pairArcs: pairArcs(time),
     scale: scaleProgress(time),
     scaleReturn: scaleReturn(time),
-    scaleExplain: scaleExplanation(time),
     tripleReveal: tripleReveal(time),
     camera: cameraProgress(time),
     claim: claimProgress(time),
     sumArcs: sumArcs(time),
     productArcs: productArcs(time),
     unionCount: unionCount(time),
-    finiteScope: finiteScopeProgress(time),
     review: reviewProgress(time),
     ledger: ledgerProgress(time),
   };

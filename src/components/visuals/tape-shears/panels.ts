@@ -19,8 +19,6 @@ export function layout(w: number, h: number, claimed = false) {
     text: {
       top: (phone ? claimed ? .64 : .49 : compactClaim ? .06 : stacked ? .56 : .08) * h,
       toyY: sheet.y + sheet.size + (phone ? 24 : 34),
-      historyTop: (phone ? .66 : stacked ? .70 : .55) * h,
-      historyBottom: (phone ? .84 : stacked ? .87 : .81) * h,
     },
   };
 }

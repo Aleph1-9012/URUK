@@ -63,22 +63,6 @@ export function geodesic(from: Point, to: Point): Geodesic {
   return { kind: 'circle', center, radius, start, sweep };
 }
 
-export function geodesicPoints(from: Point, to: Point, segments = 12): Point[] {
-  const edge = geodesic(from, to);
-
-  return Array.from({ length: segments + 1 }, (_, index) => {
-    const progress = index / segments;
-
-    if (edge.kind === 'diameter') {
-      return { x: from.x + progress * (to.x - from.x), y: from.y + progress * (to.y - from.y) };
-    }
-
-    const angle = edge.start + edge.sweep * progress;
-
-    return { x: edge.center.x + edge.radius * Math.cos(angle), y: edge.center.y + edge.radius * Math.sin(angle) };
-  });
-}
-
 export function reflect(point: Point, edge: Geodesic): Point {
   if (edge.kind === 'diameter') {
     const dx = edge.to.x - edge.from.x;
@@ -147,7 +131,7 @@ for (const tile of TILES) {
   }
 }
 
-export type TilingEdge = { from: Point; to: Point; points: readonly Point[]; depth: number };
+type TilingEdge = { from: Point; to: Point };
 
 export const TILING_EDGES: TilingEdge[] = [];
 
@@ -165,7 +149,7 @@ for (const tile of TILES) {
 
     if (!edgeKeys.has(key)) {
       edgeKeys.add(key);
-      TILING_EDGES.push({ from, to, points: geodesicPoints(from, to), depth: tile.depth });
+      TILING_EDGES.push({ from, to });
     }
   }
 }

@@ -62,10 +62,6 @@ export function scanProgress(time: number): number {
   return progress(time, 18500, 22500);
 }
 
-export function imageReturnProgress(time: number): number {
-  return smooth(time, 25000, 27000);
-}
-
 export function localTypesProgress(time: number): number {
   return progress(time, 27000, 29500);
 }
@@ -88,10 +84,6 @@ export function blowUpProgress(time: number): number {
 
 export function floatingProgress(time: number): number {
   return progress(time, 45000, 48000);
-}
-
-export function twoProofsProgress(time: number): number {
-  return progress(time, 49500, 53000);
 }
 
 export function claimProgress(time: number): number {
@@ -143,14 +135,12 @@ export function motionAt(time: number) {
     noEdge: noEdgeProgress(time),
     cut: cutProgress(time),
     scan: scanProgress(time),
-    imageReturn: imageReturnProgress(time),
     localTypes: localTypesProgress(time),
     junction: junctionProgress(time),
     network: networkProgress(time),
     angles: anglesProgress(time),
     blowUp: blowUpProgress(time),
     floating: floatingProgress(time),
-    twoProofs: twoProofsProgress(time),
     claim: claimProgress(time),
     exclude: excludeProgress(time),
     claimScope: claimScopeProgress(time),

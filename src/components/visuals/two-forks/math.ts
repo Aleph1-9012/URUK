@@ -18,7 +18,6 @@ export type Turn = {
   readonly player: 'maker' | 'breaker';
   readonly cell: Cell;
   readonly reason: 'pivot' | 'replacement' | 'base' | 'reply';
-  readonly nodeId: string;
   readonly maker: readonly Cell[];
   readonly breaker: readonly Cell[];
   readonly boundBefore: number;
@@ -312,7 +311,7 @@ export function replayPolicy(claim: Claim, initialMaker: readonly Cell[], initia
     maker = sortedCells([...maker, choice.cell]);
     makerMoves++;
     const completed = completedSnaky(maker);
-    turns.push({ player: 'maker', cell: choice.cell, reason: choice.reason, nodeId: active.id, maker, breaker, boundBefore: active.h, boundAfter: active.h - 1, childId: null, completed });
+    turns.push({ player: 'maker', cell: choice.cell, reason: choice.reason, maker, breaker, boundBefore: active.h, boundAfter: active.h - 1, childId: null, completed });
 
     if (completed) return finish(completed);
     if (active.kind === 'base') throw new Error('A fresh missing base cell must finish its Snaky immediately.');
@@ -325,7 +324,7 @@ export function replayPolicy(claim: Claim, initialMaker: readonly Cell[], initia
     breaker = sortedCells([...breaker, reply]);
     breakerMoves++;
     const child = childAfterReply(active, breaker);
-    turns.push({ player: 'breaker', cell: reply, reason: 'reply', nodeId: active.id, maker, breaker, boundBefore: active.h - 1, boundAfter: child.h, childId: child.id, completed: null });
+    turns.push({ player: 'breaker', cell: reply, reason: 'reply', maker, breaker, boundBefore: active.h - 1, boundAfter: child.h, childId: child.id, completed: null });
     active = child;
   }
 }

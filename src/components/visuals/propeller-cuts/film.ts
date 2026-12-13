@@ -382,7 +382,7 @@ export class PropellerCutsFilm {
       this.text(carrying && !tall ? '150 GRID CUTS' : `150 GRID CUTS · BEST ${this.data.randomCuts.max.toFixed(4)} · EXAMPLES ONLY`, noteX, gridY, available, size, '"Special Elite"', true);
       this.text('±.003 BAND: VISUAL REFERENCE', bandX, bandY, tall ? w * .46 : available, size, '"Garamond Math"', true);
 
-      if (!tall && tucked === 1) this.text('EMPTY CELLS ALLOWED', noteX, h * (tall ? .27 : .335), available, size, '"Special Elite"', true);
+      if (!tall && tucked === 1) this.text('EMPTY CELLS ALLOWED', noteX, h * .335, available, size, '"Special Elite"', true);
 
     }
   }

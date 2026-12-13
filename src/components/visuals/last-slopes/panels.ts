@@ -11,7 +11,7 @@ export function layout(w: number, h: number) {
     phone,
     guide: { cx: (phone ? .5 : .26) * w, cy: (phone ? .25 : .37) * h, radius: Math.min((phone ? .42 : .22) * w, (phone ? .15 : .30) * h) },
     glyph: { cx: (phone ? .5 : .74) * w, cy: (phone ? .55 : .28) * h, width: (phone ? .5 : .32) * w, height: (phone ? .08 : .27) * h },
-    text: { glyphHeadingY: (phone ? .475 : .09) * h, fractionY: (phone ? .62 : .46) * h, tagsTop: (phone ? .69 : .54) * h, toyY: (phone ? .02 : .975) * h },
+    text: { glyphHeadingY: (phone ? .475 : .09) * h, fractionY: (phone ? .62 : .46) * h, toyY: (phone ? .02 : .975) * h },
     panel: { center: phone ? .5 : .74, width: phone ? .94 : .46 },
   };
 }

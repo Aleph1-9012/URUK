@@ -46,7 +46,7 @@ function citationLinks(value: string, total: number, cited: Set<number>): Phrasi
   return children;
 }
 
-function prepare(parent: Parent, total: number, cited: Set<number>, citations = true): void {
+function prepare(parent: Parent, total: number, cited: Set<number>, citations: boolean): void {
   const children: RootContent[] = [];
 
   for (let index = 0; index < parent.children.length; index++) {

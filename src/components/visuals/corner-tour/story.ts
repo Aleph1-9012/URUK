@@ -30,20 +30,18 @@ export const MORPHS = [
   { start: 78000, end: 79000, from: 'hexagonal_prism', to: 'truncated_octahedron' },
 ] as const satisfies readonly { start: number; end: number; from: SolidKey; to: SolidKey }[];
 
-export function solidAt(time: number): { key: SolidKey; from: SolidKey; to: SolidKey; amount: number; transition: boolean; localTime: number } {
+export function solidAt(time: number): { key: SolidKey; from: SolidKey; to: SolidKey; amount: number; transition: boolean } {
   let key: SolidKey = 'cube';
-  let started = 0;
 
   for (const morph of MORPHS) {
     if (time < morph.start) break;
 
-    if (time < morph.end) return { key: morph.to, from: morph.from, to: morph.to, amount: smooth(time, morph.start, morph.end), transition: true, localTime: 0 };
+    if (time < morph.end) return { key: morph.to, from: morph.from, to: morph.to, amount: smooth(time, morph.start, morph.end), transition: true };
 
     key = morph.to;
-    started = morph.end;
   }
 
-  return { key, from: key, to: key, amount: 1, transition: false, localTime: time - started };
+  return { key, from: key, to: key, amount: 1, transition: false };
 }
 
 export function layout(width: number, height: number): { stage: Box; panel: Box; tall: boolean } {

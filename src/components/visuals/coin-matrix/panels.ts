@@ -48,16 +48,16 @@ export function drawCoinMatrixPanels(ctx: CanvasRenderingContext2D, w: number, h
       return;
     }
 
-    note('CLAIMED · SYMMETRIC SIGNS', phone ? .285 : .12, phone ? 8.5 : 11, false, true);
-    formula('fair-rate', phone ? .365 : .23);
-    note('DIAGONAL INCLUDED · RATE ONLY', phone ? .415 : .33, phone ? 8 : 10, false, true);
+    note('CLAIMED · SYMMETRIC SIGNS', .12, 11, false, true);
+    formula('fair-rate', .23);
+    note('DIAGONAL INCLUDED · RATE ONLY', .33, 10, false, true);
     if (motion.biasClaim > 0) {
-      formula('biased-probability', phone ? .56 : .45);
-      formula('biased-rate', phone ? .635 : .54);
-      formula('fixed-p', phone ? .71 : .64);
+      formula('biased-probability', .45);
+      formula('biased-rate', .54);
+      formula('fixed-p', .64);
     }
-    if (motion.biasAgreement === 1) formula('bias-example', phone ? .79 : .73);
-    if (motion.biasScope > 0) note('FIXED p · NO UNIFORM p(n) CLAIM', .86, phone ? 8 : 10, true);
+    if (motion.biasAgreement === 1) formula('bias-example', .73);
+    if (motion.biasScope > 0) note('FIXED p · NO UNIFORM p(n) CLAIM', .86, 10, true);
   }
 
   switch (motion.scene) {

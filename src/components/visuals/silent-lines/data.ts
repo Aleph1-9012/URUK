@@ -1,8 +1,8 @@
-export type ModeSign = -1 | 0 | 1;
+type ModeSign = -1 | 0 | 1;
 
 export type Mode = { m: number; n: number; sign: ModeSign };
 
-export type ScatterRow = readonly [m: number, n: number, sign: ModeSign, k: number, length: number];
+type ScatterRow = readonly [m: number, n: number, sign: ModeSign, k: number, length: number];
 
 export type ModeReference = {
   mode: Mode;

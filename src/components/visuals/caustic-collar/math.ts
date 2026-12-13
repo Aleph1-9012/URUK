@@ -6,7 +6,6 @@ export type Point = { x: number; y: number };
 
 export type OrbitData = {
   epsilon: number;
-  launchT: number;
   launchDelta: number;
   coords: Float64Array<ArrayBuffer>;
   phase: Float64Array<ArrayBuffer>;
@@ -39,7 +38,7 @@ export type PeriodicPath = {
   startResidual: number;
 };
 
-export type Bounce = { t: number; delta: number; from: Point; point: Point; direction: Point; reflected: Point; distance: number };
+export type Bounce = { t: number; delta: number };
 
 export const TAU = Math.PI * 2;
 
@@ -160,7 +159,7 @@ export class BilliardTable {
 
     if (distance < 1e-8 || nextDelta <= 0 || nextDelta >= Math.PI) throw new Error('The reflected ray did not produce a forward interior flight.');
 
-    return { t, delta: nextDelta, from, point, direction, reflected, distance };
+    return { t, delta: nextDelta };
   }
 }
 
@@ -199,7 +198,7 @@ export function traceOrbit(table: BilliardTable, t0: number, delta0: number, bou
   const first = { x: coords[0] ?? 0, y: coords[1] ?? 0 };
   const second = { x: coords[2] ?? 0, y: coords[3] ?? 0 };
 
-  return { epsilon: table.epsilon, launchT: wrap(t0), launchDelta: delta0, coords, phase, parameters, deltas, caustic: table.epsilon === 0 ? causticParameter(first, second) : null };
+  return { epsilon: table.epsilon, launchDelta: delta0, coords, phase, parameters, deltas, caustic: table.epsilon === 0 ? causticParameter(first, second) : null };
 }
 
 export function computePortrait(table: BilliardTable): PhasePortrait {

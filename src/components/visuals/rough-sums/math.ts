@@ -5,7 +5,7 @@ export type IntegralRow = { T: number; k3: number; k2: number };
 export type RoughSumsData = {
   coefficients: number[];
   integrals: IntegralRow[];
-  audit: { zeroCoefficientError: number; coefficientTailBound: number };
+  audit: { zeroCoefficientError: number };
 };
 
 export type PlotCache = { x: Float64Array; functionValues: Float64Array; partialValues: Float64Array[] };
@@ -151,12 +151,6 @@ export function preparePlot(coefficients: readonly number[]): PlotCache {
   return { x, functionValues, partialValues };
 }
 
-export function coefficientTailBound(order: number, tMax: number = PARAMETERS.coefficientT): number {
-  if (!Number.isInteger(order) || order < 0 || !(tMax > 0) || !Number.isFinite(tMax)) throw new RangeError('The tail bound needs a nonnegative integer frequency and finite positive cutoff.');
-
-  return order ** 2 * Math.PI * Math.exp(-2 * tMax) / (4 * (1 + tMax) ** 3);
-}
-
 export function computeCoefficients(maxOrder: number = PARAMETERS.maxOrder, tMax: number = PARAMETERS.coefficientT, step: number = PARAMETERS.coefficientStep): number[] {
   const panels = Math.round(tMax / step);
 
@@ -190,7 +184,7 @@ export function computeCoefficients(maxOrder: number = PARAMETERS.maxOrder, tMax
   }
 
   // Replacing cos(k*pi*exp(-t)) by 1 beyond tMax is exact for k=0.
-  // For k>0, coefficientTailBound bounds the omitted nonconstant correction.
+  // For k>0, 1 - cos(x) <= x²/2 bounds the error by k²π exp(-2 tMax) / (4 (1 + tMax)³).
   const tail = .5 / ((1 + tMax) ** 2 * Math.PI);
 
   for (const [index, value] of coefficients.entries()) coefficients[index] = value + tail;
@@ -236,9 +230,6 @@ export function buildRoughSumsData(): RoughSumsData {
   return {
     coefficients,
     integrals,
-    audit: {
-      zeroCoefficientError: Math.abs(constant - .5 / Math.PI),
-      coefficientTailBound: coefficientTailBound(PARAMETERS.maxOrder),
-    },
+    audit: { zeroCoefficientError: Math.abs(constant - .5 / Math.PI) },
   };
 }

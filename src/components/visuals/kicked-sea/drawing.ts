@@ -36,10 +36,6 @@ export function interpolateBox(from: Box, to: Box, amount: number): Box {
   return { x: mix(from.x, to.x, amount), y: mix(from.y, to.y, amount), w: mix(from.w, to.w, amount), h: mix(from.h, to.h, amount) };
 }
 
-export function center(box: Box): Point {
-  return { x: box.x + box.w / 2, y: box.y + box.h / 2 };
-}
-
 export function clip(pen: CanvasRenderingContext2D, box: Box): void {
   pen.save();
   pen.beginPath();

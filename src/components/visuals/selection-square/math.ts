@@ -31,7 +31,6 @@ export type SelectionModel = {
   size: number;
   target: number;
   prime: number;
-  targetRemainder: number;
   rows: HalfSelection[];
   cols: HalfSelection[];
   rowOrder: number[];
@@ -174,7 +173,7 @@ export function createSelectionModel(): SelectionModel {
 
     return { mask, sum, selection: selectionIndices(n, mask), comparison: sum < target ? 'small' : sum > target ? 'big' : 'hit' };
   });
-  const model: SelectionModel = { numbers, n, half, size, target, prime, targetRemainder, rows, cols, rowOrder, colOrder, rowRank, colRank, cells, hit, solution: selectionIndices(n, hit.mask), walk: [], sameRemainder, aliases, trials, chart: Array.from({ length: 11 }, (_, index) => chartAt(index * 20)) };
+  const model: SelectionModel = { numbers, n, half, size, target, prime, rows, cols, rowOrder, colOrder, rowRank, colRank, cells, hit, solution: selectionIndices(n, hit.mask), walk: [], sameRemainder, aliases, trials, chart: Array.from({ length: 11 }, (_, index) => chartAt(index * 20)) };
   let row = 0;
   let col = 0;
 

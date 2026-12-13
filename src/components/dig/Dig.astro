@@ -60,7 +60,7 @@ const moundSrcset = `${moundSmall} 716w, ${moundMedium} 1100w, ${moundLarge} 220
             <p>{layer.answer}</p>
             {layer.review && digStatus !== undefined && (
               <div class="dig__status">
-                <p class="dig__label dig__tag"><ReviewTag status={digStatus} /></p>
+                <p class="dig__label"><ReviewTag status={digStatus} /></p>
                 {hasPage(digResult.family) && (
                   <a class="dig__label dig__read case-link" href={`/results/${digResult.family}/`}>
                     <span>Read the whole result</span>

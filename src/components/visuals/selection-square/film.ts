@@ -55,9 +55,9 @@ export class SelectionSquareFilm {
       return { x: snap(44 + (box.w - 248) * .04), y: snap(130 + (box.h - 310) * .1), side, cell: side / this.model.size };
     }
 
-    const side = snap(Math.min(box.w - (tall ? 34 : 116), box.h - (tall ? 133 : 145)));
+    const side = snap(Math.min(box.w - 116, box.h - 145));
 
-    return { x: snap(box.x + (tall ? 31 : 108)), y: snap(box.y + (tall ? 92 : 94)), side, cell: side / this.model.size };
+    return { x: snap(box.x + 108), y: snap(box.y + 94), side, cell: side / this.model.size };
   }
 
   private tile(value: number, ordinal: number, x: number, y: number, width: number, height: number, chosen: boolean, tall: boolean, ordinalVisible: boolean, largeValues: boolean, sideOrdinal: boolean): void {

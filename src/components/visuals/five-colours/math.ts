@@ -1,7 +1,5 @@
 /** The engraving patterns that stand for the seven colour classes. */
-const patterns = ['blank', 'h', 'd', 'o', 'v', 'a', 'x'] as const;
-
-type Pattern = (typeof patterns)[number];
+type Pattern = 'blank' | 'h' | 'd' | 'o' | 'v' | 'a' | 'x';
 
 export type Point = { x: number; y: number };
 
@@ -163,15 +161,14 @@ export function classAt(point: Point): ClassId {
   return classOf(cell.q, cell.r);
 }
 
-export type HexTile = HexCell & { center: Point; vertices: Point[]; classId: ClassId; pattern: Pattern };
+type HexTile = HexCell & { vertices: Point[]; classId: ClassId };
 
-export function hexTiles(extent = 6): HexTile[] {
+export function hexTiles(extent: number): HexTile[] {
   const tiles: HexTile[] = [];
 
   for (let q = -extent; q <= extent; q++) {
     for (let r = -extent; r <= extent; r++) {
-      const classId = classOf(q, r);
-      tiles.push({ q, r, center: hexCentre(q, r), vertices: hexVertices(q, r), classId, pattern: patterns[classId % 7] ?? 'blank' });
+      tiles.push({ q, r, vertices: hexVertices(q, r), classId: classOf(q, r) });
     }
   }
 

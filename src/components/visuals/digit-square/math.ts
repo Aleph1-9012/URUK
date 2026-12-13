@@ -6,19 +6,16 @@ export const KAPPA_POWER = 182;
 
 export const KAPPA = 2 ** -KAPPA_POWER;
 
-export type SchoolCell = { id: number; xIndex: number; yIndex: number; xDigit: number; yDigit: number; value: number; power: number; weighted: bigint };
+export type SchoolCell = { id: number; xIndex: number; yIndex: number; value: number; power: number; weighted: bigint };
 
 export type SchoolDiagonal = { power: number; cellIds: number[]; rawSum: bigint; carryIn: bigint; total: bigint; digit: number; carryOut: bigint };
 
 export type KaratsubaSplit = {
-  half: number;
   base: bigint;
   aHigh: bigint;
   aLow: bigint;
   bHigh: bigint;
   bLow: bigint;
-  highPath: string;
-  lowPath: string;
   middlePath: string;
   high: bigint;
   low: bigint;
@@ -81,7 +78,7 @@ function karatsubaTree(a: bigint, b: bigint, n: number): { tree: KaratsubaNode; 
     const middle = build(aHigh + aLow, bHigh + bLow, half, middlePath).result;
     const cross = middle - high - low;
     const result = high * base * base + cross * base + low;
-    const node = { path, parentPath, depth: path.length, n: length, a: first, b: second, result, children: [highPath, lowPath, middlePath], split: { half, base, aHigh, aLow, bHigh, bLow, highPath, lowPath, middlePath, high, low, middle, cross }, carried: false };
+    const node = { path, parentPath, depth: path.length, n: length, a: first, b: second, result, children: [highPath, lowPath, middlePath], split: { base, aHigh, aLow, bHigh, bLow, middlePath, high, low, middle, cross }, carried: false };
     nodesByPath.set(path, node);
 
     return node;
@@ -167,11 +164,9 @@ export function createDigitModel() {
   // x is above the square; y is at the left. Canonical Python school[xIndex][yIndex] is transposed for display.
   for (let yIndex = 0; yIndex < n; yIndex++) {
     for (let xIndex = 0; xIndex < n; xIndex++) {
-      const xDigit = digitAt(xDigits, xIndex);
-      const yDigit = digitAt(yDigits, yIndex);
-      const value = xDigit * yDigit;
+      const value = digitAt(xDigits, xIndex) * digitAt(yDigits, yIndex);
       const power = 2 * n - 2 - xIndex - yIndex;
-      school.push({ id: yIndex * n + xIndex, xIndex, yIndex, xDigit, yDigit, value, power, weighted: BigInt(value) * 10n ** BigInt(power) });
+      school.push({ id: yIndex * n + xIndex, xIndex, yIndex, value, power, weighted: BigInt(value) * 10n ** BigInt(power) });
     }
   }
 

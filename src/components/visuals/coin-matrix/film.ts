@@ -233,10 +233,10 @@ class CoinMatrixFilm implements FilmDrawing {
         return;
       }
 
-      this.glyph(1, { x: x - distance, y }, this.phone ? 8 : 11);
-      this.text('+1', x - distance + (this.phone ? 14 : 19), y, this.phone ? 10 : 13, true);
-      this.glyph(-1, { x: x + (this.phone ? 15 : 25), y }, this.phone ? 8 : 11);
-      this.text('−1', x + distance + 5, y, this.phone ? 10 : 13, true);
+      this.glyph(1, { x: x - distance, y }, 11);
+      this.text('+1', x - distance + 19, y, 13, true);
+      this.glyph(-1, { x: x + 25, y }, 11);
+      this.text('−1', x + distance + 5, y, 13, true);
     }
   }
 

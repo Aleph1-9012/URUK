@@ -11,7 +11,6 @@ export function layoutSlots(w: number, h: number) {
     slotLeft: .1 * w,
     slotRight: .9 * w,
     slotY: (phone ? .365 : .48) * h,
-    slotDiameter: phone ? 19 : 27,
     noFourBarY: (phone ? .423 : .55) * h,
     noSevenBarY: (phone ? .575 : .67) * h,
   };
