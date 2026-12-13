@@ -6,7 +6,7 @@
 .result-neighbor--next { margin-inline-start: auto; }
 .result-neighbor svg { flex: none; height: 12px; width: 12px; }
 .result-opening { display: grid; grid-template-columns: minmax(0, 800fr) minmax(0, 488fr); gap: 40px; margin-bottom: 88px; align-items: start; }
-.result-plate-one { margin: 0; padding: 20px; border: 1px solid var(--ink); }
+.result-plate-one { order: -1; margin: 0; padding: 20px; border: 1px solid var(--ink); }
 .result-visual { border: 1px solid var(--muted); min-height: 260px; aspect-ratio: 760 / 560; display: grid; place-items: center; background: var(--paper); font: italic 1.375rem/1.4 var(--font-alegreya); }
 .result-plate-one figcaption { font: italic 1rem/1.5 var(--font-alegreya); margin-top: 14px; }
 .result-introduction { min-width: 0; }

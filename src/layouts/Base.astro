@@ -1,4 +1,6 @@
 ---
+import type { SitePage } from '../lib/metadata';
+import Metadata from './Metadata.astro';
 import ConeMarker from '../components/cone-wall/Marker.astro';
 import ConeHead from '../components/cone-wall/Head.astro';
 import ConeCover from '../components/cone-wall/Cover.astro';
@@ -12,12 +14,14 @@ import '../styles/folio.css';
 import '../styles/text-link.css';
 
 interface Props {
-  title: string;
-  description?: string;
+  page: SitePage;
   math?: boolean;
 }
 
-const { title, description, math = false } = Astro.props;
+const { page, math = false } = Astro.props;
+const analytics = import.meta.env.PROD && process.env.URUK_DRAFTS !== '1'
+  ? process.env.CLOUDFLARE_ANALYTICS_TOKEN?.trim()
+  : undefined;
 ---
 
 <!doctype html>
@@ -25,6 +29,7 @@ const { title, description, math = false } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Metadata page={page} />
     <ConeMarker />
     <ConeStaged />
     <ConeHead />
@@ -35,12 +40,18 @@ const { title, description, math = false } = Astro.props;
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <title>{title}</title>
-    {description !== undefined && <meta name="description" content={description} />}
   </head>
   <body>
     <a class="skip-link visually-hidden" href="#main">Skip to main content</a>
     <ConeCover />
     <slot />
+    {analytics && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: analytics })}
+      ></script>
+    )}
   </body>
 </html>

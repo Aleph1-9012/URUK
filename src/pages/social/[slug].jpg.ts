@@ -1,0 +1,22 @@
+import type { APIRoute, GetStaticPaths } from 'astro';
+import { publishedResults } from '../../content/results';
+import { staticPages } from '../../lib/site';
+import { renderCard, type SocialCard } from '../../lib/social/card';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const results = await publishedResults();
+
+  return [
+    ...staticPages.map(({ slug, headline }) => ({ params: { slug }, props: { headline } })),
+    ...results.map(({ data: { family, topic, status } }) => ({
+      params: { slug: family },
+      props: { headline: topic, trench: { family, status } },
+    })),
+  ];
+};
+
+export const GET: APIRoute<SocialCard> = async ({ props }) => {
+  const image = await renderCard(props);
+
+  return new Response(new Uint8Array(image), { headers: { 'Content-Type': 'image/jpeg' } });
+};

@@ -9,7 +9,7 @@ const { caption } = Astro.props;
 ---
 
 <figure class="result-plate-one plate">
-  <p class="plate__label">Plate I</p>
+  <h2 class="plate__label">Plate I<span class="visually-hidden"> · Film and transcript</span></h2>
   <slot />
   <figcaption class="plate__caption">Fig. 1. {caption}</figcaption>
 </figure>

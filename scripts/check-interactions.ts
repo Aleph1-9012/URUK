@@ -130,7 +130,8 @@ async function checkMenu(page: Page, origin: string): Promise<void> {
 
   if (phone) {
     await search.fill('long-unbroken-query'.repeat(12));
-    assert.match(await heading.innerText(), /^No matching results/i);
+    assert.match(await heading.innerText(), /^No matching results$/i);
+    assert.match(await page.locator('[data-roll-slot-note]').innerText(), /long-unbroken-query/i);
     assert.equal(await headingHeight(), initialHeight);
     await page.locator('[data-clear]').click();
     await page.locator('[data-filter=""]').click();

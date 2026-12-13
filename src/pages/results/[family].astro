@@ -34,7 +34,7 @@ if (!entry.body) {
 const content = renderResult(entry.body, data.link);
 ---
 
-<PageLayout title={`${data.family} · ${data.topic} · Uruk`} active="results" math>
+<PageLayout page={{ kind: 'article', data }} math>
   <article class="folio-page result-page">
     <div class="result-top-links">
       <a class="result-breadcrumb case-link" href="/results/">All results / {data.family}</a>
@@ -52,14 +52,6 @@ const content = renderResult(entry.body, data.link);
       </nav>}
     </div>
     <div class="result-opening">
-      {data.visual ? (
-        <ResultVisual visual={data.visual} />
-      ) : (
-        <figure class="result-plate-one">
-          <div class="result-visual"><span>No visual yet.</span></div>
-          <figcaption>Plate I. An interactive visual for this result will appear here.</figcaption>
-        </figure>
-      )}
       <div class="result-introduction">
         <p class="result-label">{data.family} · {data.topic}</p>
         <h1>{data.title}</h1>
@@ -72,6 +64,14 @@ const content = renderResult(entry.body, data.link);
           {content.sections.map(({ numeral, id, title }) => <a class="folio-contents__row case-link case-link--row" href={`#${id}`}><span class="folio-contents__number">{numeral}.</span><span class="folio-contents__text">{title}</span><span class="folio-contents__leader"></span></a>)}
         </nav>
       </div>
+      {data.visual ? (
+        <ResultVisual visual={data.visual} />
+      ) : (
+        <figure class="result-plate-one">
+          <div class="result-visual"><span>No visual yet.</span></div>
+          <figcaption>Plate I. An interactive visual for this result will appear here.</figcaption>
+        </figure>
+      )}
     </div>
 
     <script is:inline>document.dispatchEvent(new Event('uruk:result-opening-ready'));</script>

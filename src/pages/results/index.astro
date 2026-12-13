@@ -11,7 +11,7 @@ import '../../components/menu/menu.css';
 const results = await visibleResults();
 ---
 
-  <PageLayout title="All results · Uruk" active="results" showSearch>
+  <PageLayout page={{ kind: 'results', entries: results }} showSearch>
     <div class="menu-search case-link case-link--framed" slot="search" data-script-only>
       <span class="menu-icon menu-icon--search"><Icon name="search" /></span>
       <input type="search" aria-label="Search by paper title, topic or result number" placeholder="Search papers" data-search data-scroller autocomplete="off" />

@@ -1,8 +1,10 @@
 import { spawn } from 'node:child_process';
 import { mkdir, readdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
-import type { Page } from 'playwright-core';
-import { withSiteBrowser } from './site-browser';
+import { z } from 'astro/zod';
+import type { Browser, Page } from 'playwright-core';
+import { withChromium, withPreview } from './site-browser';
 
 const REPO_ROOT = process.cwd();
 const VIEWPORTS = [
@@ -428,14 +430,18 @@ async function runScreenChecks(): Promise<void> {
   discoveredPaths.push(...EXTRA_URLS);
 
   const pagePaths = selectPagePaths(discoveredPaths, process.argv.slice(2));
-  await withSiteBrowser(async (browser, origin) => {
-    const outputDirectory = join('/tmp/uruk-work/screens', timestamp());
+  await withPreview(async (origin) => {
+    const outputDirectory = join(tmpdir(), 'uruk-work/screens', timestamp());
     await mkdir(outputDirectory, { recursive: true });
 
     let failureCount = 0;
 
-    for (const pathname of pagePaths) {
-      for (const viewport of VIEWPORTS) {
+    // One preview server, with an isolated browser context per layout.
+    const concurrency = z.coerce.number().int().min(1).max(VIEWPORTS.length).parse(process.env.URUK_SCREEN_WORKERS ?? 1);
+    const layouts = pagePaths.flatMap((pathname) => VIEWPORTS.map((viewport) => ({ pathname, viewport }))).values();
+
+    async function checkLayouts(browser: Browser) {
+      for (const { pathname, viewport } of layouts) {
         const context = await browser.newContext({
           viewport: {
             width: viewport.width,
@@ -475,6 +481,8 @@ async function runScreenChecks(): Promise<void> {
         }
       }
     }
+
+    await Promise.all(Array.from({ length: concurrency }, () => withChromium(checkLayouts)));
 
     console.log(
       `Checked ${pagePaths.length * VIEWPORTS.length} viewports, ${failureCount} failure(s). Screenshots: ${outputDirectory}`,

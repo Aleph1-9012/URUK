@@ -60,11 +60,23 @@ Then open `http://127.0.0.1:4321`.
 ```sh
 bun run verify              # types, content, tests and production build
 bun run check:content       # articles only
+bun run check:seo           # public HTML, sitemap and cards, after bun run build
 bun run check:interactions  # browser behaviour, after bun run build
 bun run check:screens       # layouts at every screen size
 ```
 
 The browser checks use Chromium at `/usr/bin/chromium`. Run them one at a time.
+For screen checks you can pass routes, e.g. `bun run check:screens / /results/074/`.
+Set `URUK_SCREEN_WORKERS` to run several layouts in parallel on one preview
+server (default 1, maximum 13). Screenshots go under `$TMPDIR/uruk-work/screens/`
+or `/tmp/uruk-work/screens/`.
+
+## Search and analytics
+
+The static build generates the sitemap, structured data and social cards.
+The [deployment checklist](docs/search-and-analytics.md) covers content dates,
+optional verification codes, Cloudflare Web Analytics, IndexNow and submission
+to search engines. All settings in [`.env.example`](.env.example) are optional.
 
 ## Where things are
 

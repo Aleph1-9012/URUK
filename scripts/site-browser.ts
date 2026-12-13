@@ -16,22 +16,29 @@ export async function waitForNumerics(page: Page): Promise<void> {
   if (error !== null) throw new Error(`Film calculation failed: ${error}`);
 }
 
-/** Serves the built site, opens Chromium, and closes both once `run` settles. */
-export async function withSiteBrowser<Result>(run: (browser: Browser, origin: string) => Promise<Result>, backForwardCache = false): Promise<Result> {
-  const server = await preview({ root: process.cwd(), server: { host: '127.0.0.1', port: PREVIEW_PORT }, logLevel: 'error' });
-  let browser: Browser | undefined;
+export async function withChromium<Result>(run: (browser: Browser) => Promise<Result>, backForwardCache = false): Promise<Result> {
+  const browser = await chromium.launch({ executablePath: CHROMIUM_PATH, headless: true, ignoreDefaultArgs: backForwardCache ? ['--disable-back-forward-cache'] : [] });
 
   try {
-    browser = await chromium.launch({ executablePath: CHROMIUM_PATH, headless: true, ignoreDefaultArgs: backForwardCache ? ['--disable-back-forward-cache'] : [] });
-
-    return await run(browser, `http://127.0.0.1:${server.port}`);
+    return await run(browser);
   } finally {
-    try {
-      await browser?.close();
-    } finally {
-      await server.stop();
-    }
+    await browser.close();
   }
+}
+
+export async function withPreview<Result>(run: (origin: string) => Promise<Result>): Promise<Result> {
+  const server = await preview({ root: process.cwd(), server: { host: '127.0.0.1', port: PREVIEW_PORT }, logLevel: 'error' });
+
+  try {
+    return await run(`http://127.0.0.1:${server.port}`);
+  } finally {
+    await server.stop();
+  }
+}
+
+/** Serves the built site, opens Chromium, and closes both once `run` settles. */
+export function withSiteBrowser<Result>(run: (browser: Browser, origin: string) => Promise<Result>, backForwardCache = false): Promise<Result> {
+  return withPreview((origin) => withChromium((browser) => run(browser, origin), backForwardCache));
 }
 
 /** Routes of the built result pages that carry a narrated film. */

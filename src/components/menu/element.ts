@@ -119,7 +119,8 @@ class UrukMenu extends HTMLElement {
 
       roll.filterResults(families, {
         active,
-        description,
+        // The empty card already gives the query. Keep the phone heading within its two lines.
+        description: count === 0 ? 'No matching results' : description,
         emptyMessage: query ? `No papers on the roll match “${query}”.` : `Nothing on the roll is ${status}.`,
       });
 

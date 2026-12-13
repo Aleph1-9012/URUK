@@ -7,7 +7,7 @@ import NumberSigns from '../components/number-signs/NumberSigns.astro';
 import PageLayout from '../layouts/PageLayout.astro';
 ---
 
-<PageLayout title="Error 404" active="none" showFooter={false}>
+<PageLayout page={{ kind: '404' }} showFooter={false}>
   <div class="not-found">
     <div class="not-found__tablet" aria-hidden="true">
       <Image draggable="false" src={tablet} alt="" widths={[284, 525, 568, 1050]} sizes="(max-width: 323px) calc(100vw - 40px), (max-width: 767px) 283.5px, 525px" format="webp" quality={90} loading="eager" />
