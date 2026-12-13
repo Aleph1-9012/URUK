@@ -8,6 +8,15 @@ export const reviewStatuses = [
 export type ReviewStatus = typeof reviewStatuses[number]['label'];
 export type ReviewStatusKind = typeof reviewStatuses[number]['kind'];
 
+/** These articles cover more than the result their reviewer checked. */
+export function approvalScope(family: string, status: ReviewStatus) {
+  if (status !== 'approved') return undefined;
+  if (family === '003') return 'Siegel-zero theorem only';
+  if (family === '039') return 'Plane-curve theorem only';
+
+  return undefined;
+}
+
 export function statusKind(status: ReviewStatus): ReviewStatusKind {
   const definition = reviewStatuses.find(({ label }) => label === status);
 

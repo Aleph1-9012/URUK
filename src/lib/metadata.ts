@@ -1,5 +1,6 @@
 import { pageDates } from '../content/dates';
 import { paperBase, type ResultEntry } from '../content/results';
+import { approvalScope } from '../content/review-status';
 import { canonical, origin, resultTitle, staticPages } from './site';
 
 export type SitePage =
@@ -66,7 +67,9 @@ export function metadata(page: SitePage) {
   const { title, description, headline, path, slug } = info;
   const url = canonical(path);
   const image = `${origin}/social/${slug}.jpg`;
-  const imageAlt = article ? `Uruk · Trench ${slug} · ${article.topic} · ${article.status}` : `Uruk · ${headline}`;
+  const imageAlt = article
+    ? ['Uruk', 'Trench ' + slug, article.topic, article.status, approvalScope(slug, article.status)].filter(Boolean).join(' · ')
+    : `Uruk · ${headline}`;
   const { published, modified } = pageDates(path, article);
   const common = { '@type': info.schema, url, description, image, inLanguage: 'en', dateModified: modified };
   const site = { '@type': 'WebSite', '@id': canonical('/') + '#website', name: 'Uruk', url: canonical('/') };

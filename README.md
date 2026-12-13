@@ -78,6 +78,30 @@ The [deployment checklist](docs/search-and-analytics.md) covers content dates,
 optional verification codes, Cloudflare Web Analytics, IndexNow and submission
 to search engines. All settings in [`.env.example`](.env.example) are optional.
 
+### Trench social cards
+
+The build uses [committed WebP stills](src/assets/social-plates/) to compose
+1200 × 630 JPEGs. It never opens a browser. A new Trench uses Uruk's engraving
+until its first still is available.
+
+To change a frame, edit [`scripts/social-moments.ts`](scripts/social-moments.ts).
+Each entry gives the film time in milliseconds and, optionally, a rectangle
+around one complete diagram. Omit the rectangle for the entire film stage.
+Unlisted films default to 68% of their duration.
+
+```sh
+bun run build
+bun run generate:social-plates 074 158  # omit numbers to recapture all published films
+bun run build
+bun run check:seo
+```
+
+Only the capture step needs Chromium. It uses the browser checks' preview
+port, so run it on its own. Inspect the JPEGs under `dist/social/` at full
+size and thumbnail size, then commit the WebPs and any timing changes.
+The SEO check compares each diagram with its card and flags missing curated
+stills, blank frames, duplicates and text outside the safe area.
+
 ## Where things are
 
 | Change | Folder |

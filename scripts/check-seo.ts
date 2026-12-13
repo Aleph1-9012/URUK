@@ -9,6 +9,9 @@ import { parse, type DefaultTreeAdapterTypes as Html } from 'parse5';
 import { pageDates } from '../src/content/dates';
 import { result } from '../src/content/schema';
 import { indexNowKey } from '../src/lib/indexnow';
+import { socialPlatePath } from '../src/lib/social/plate';
+import { checkSocialPlate, checkTrenchLayout } from './check-social-plate';
+import { socialMoments } from './social-moments';
 
 const site = 'https://uruk.page';
 const requireDates = process.argv.includes('--require-dates');
@@ -121,6 +124,7 @@ function attr(element: Html.Element, name: string) {
 const titles = new Set<string>();
 const descriptions = new Set<string>();
 const images = new Set<string>();
+const plates = new Map<bigint, string>();
 
 for (const file of excluded) {
   const html = await readFile(join(dist, file), 'utf8');
@@ -201,11 +205,34 @@ async function checkPage(path: string) {
     assert.equal(meta.get(prefix + ':image'), image);
   }
 
-  const { width, height } = await loadImage(join(dist, new URL(image).pathname));
+  const card = await loadImage(join(dist, new URL(image).pathname));
+  const { width, height } = card;
 
   assert.deepEqual([width, height], [1200, 630]);
   assert.equal(meta.get('og:image:width'), String(width));
   assert.equal(meta.get('og:image:height'), String(height));
+
+  if (article) {
+    assert.equal(image, `${site}/social/${article.family}.jpg`);
+
+    const source = socialPlatePath(article.family);
+    const captured = await Bun.file(source).exists();
+
+    if (!captured) {
+      const advice = `Missing ${source}. Run bun run generate:social-plates ${article.family}.`;
+
+      assert.ok(!socialMoments.has(article.family), advice);
+      console.warn(`Using the ornament for ${path}. ${advice}`);
+    }
+
+    const signature = checkSocialPlate(card, captured ? await loadImage(source) : undefined);
+
+    if (signature !== undefined) {
+      checkTrenchLayout(card);
+      assert.ok(!plates.has(signature), `Duplicate social plate from ${plates.get(signature)}`);
+      plates.set(signature, path);
+    }
+  }
 
   const scripts = tags('script');
   const ld = scripts.filter((el) => attr(el, 'type') === 'application/ld+json');
@@ -269,4 +296,4 @@ for (const path of paths) {
 
 const dated = [...dates.values()].filter(Boolean).length;
 
-console.log(`Checked ${paths.length} public URLs (${dated} dated), ${articles.size} articles, ${images.size} social images and ${assets.length} static files (largest ${largest} bytes).`);
+console.log(`Checked ${paths.length} public URLs (${dated} dated), ${articles.size} articles, ${images.size} social images (${plates.size} matched plates) and ${assets.length} static files (largest ${largest} bytes).`);
