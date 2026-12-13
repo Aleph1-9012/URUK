@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { loadImage } from '@napi-rs/canvas';
@@ -192,8 +193,14 @@ async function checkPage(path: string) {
   titles.add(name);
 
   const image = meta.get('og:image');
+  const slug = article?.family ?? (path === '/' ? 'home' : path.slice(1, -1));
+  const jpeg = await readFile(join(dist, 'social', slug + '.jpg'));
+  const version = createHash('sha256').update(jpeg).digest('hex').slice(0, 8);
 
-  assert.ok(image && image.startsWith(site + '/social/') && image.endsWith('.jpg') && !images.has(image));
+  assert.ok(jpeg.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])), 'Social image must be a JPEG');
+  assert.equal(image, `${site}/social/${slug}.jpg?v=${version}`);
+  assert.equal(meta.get('og:image:type'), 'image/jpeg');
+  assert.ok(!images.has(image));
   images.add(image);
   assert.ok(meta.get('og:image:alt'));
   assert.equal(meta.get('twitter:card'), 'summary_large_image');
@@ -205,7 +212,7 @@ async function checkPage(path: string) {
     assert.equal(meta.get(prefix + ':image'), image);
   }
 
-  const card = await loadImage(join(dist, new URL(image).pathname));
+  const card = await loadImage(jpeg);
   const { width, height } = card;
 
   assert.deepEqual([width, height], [1200, 630]);
@@ -213,8 +220,6 @@ async function checkPage(path: string) {
   assert.equal(meta.get('og:image:height'), String(height));
 
   if (article) {
-    assert.equal(image, `${site}/social/${article.family}.jpg`);
-
     const source = socialPlatePath(article.family);
     const captured = await Bun.file(source).exists();
 

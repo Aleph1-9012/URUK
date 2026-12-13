@@ -2,6 +2,11 @@
 
 The production origin is **https://uruk.page/**. Keep the trailing slash on page
 URLs. Files such as `/sitemap.xml` and `/social/074.jpg` have no trailing slash.
+Open Graph, Twitter/X and JSON-LD use the same image URL with `?v=` and the
+first eight hex digits of the JPEG's SHA-256. The file on disk keeps its name.
+After changing a [film moment](../scripts/social-moments.ts), recapture the
+WebP with `bun run generate:social-plates 074` (substitute the Trench number)
+and rebuild. The version changes only when the rendered JPEG changes.
 
 ## 1. Configure Cloudflare before merging `alpha` into `main`
 
@@ -33,19 +38,28 @@ URLs. Files such as `/sitemap.xml` and `/social/074.jpg` have no trailing slash.
   Confirm access for Googlebot, Bingbot, YandexBot and AI search crawlers
   such as [OAI-SearchBot](https://developers.openai.com/api/docs/bots/).
   Search and model-training permissions are separate decisions.
-- [ ] Keep `workers_dev: false` in [Wrangler](../wrangler.jsonc). Check
+- [ ] Keep [Caching Level](https://developers.cloudflare.com/cache/how-to/set-caching-level/)
+  on **Standard**. Disable **Ignore Query String** for `/social/*` and make
+  sure any custom cache key includes `v`.
+- [ ] Keep `workers_dev: false` in [Wrangler](../wrangler.jsonc) and the
+  production **workers.dev** route disabled under **Settings → Domains & Routes**. Check
   [Version URLs](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/)
   separately from [branch Previews](https://developers.cloudflare.com/workers/previews/).
   Use `curl -sSI "$ALPHA_PREVIEW_URL"` on the actual preview URL. Expect
-  `X-Robots-Tag: noindex` on public `workers.dev` Previews. Protect custom
-  preview hosts with Cloudflare Access or return `noindex` there only.
+  `X-Robots-Tag: noindex` on public `workers.dev` previews, including
+  `https://alpha-uruk.aleph1-9012-3e2.workers.dev/`. Keep the header off
+  `uruk.page`. For [custom preview domains](https://developers.cloudflare.com/workers/previews/custom-domains/),
+  disable unused routes, protect them with Cloudflare Access or set
+  `noindex` specifically on those hosts.
 
 ## 2. Check history and deploy
 
-- [ ] In Workers Builds, confirm the production branch is `main` and the
-  build command is `bun run build:production`. It fetches full history if
+- [ ] In **Workers Builds → uruk → Settings → Build**, confirm the production
+  branch is `main` and the build command is exactly `bun run build:production`.
+  The [production script](../scripts/build-production.sh) fetches full history if
   shallow, runs `bun run build` and checks `bun run check:seo --require-dates`.
-  A failed fetch or missing date stops the release. If moving to
+  A failed fetch or missing date stops the release. Retry from a full clone
+  when offline. Keep the deploy command separate. If moving to
   [GitHub Actions](https://github.com/actions/checkout), set `fetch-depth: 0`
   on `actions/checkout`.
 - [ ] Run `bun install --frozen-lockfile` and `bun run build:production` with
@@ -74,7 +88,16 @@ today's date as a fallback.
 
 ## 3. Check the live deployment
 
-Run from the release checkout with `curl`, `xmllint`, the production `dist/`
+For a quick check, export the deployed `INDEXNOW_KEY` and run the following.
+Expect `77` with today's formatted sitemap and HTTP 200 with `text/plain`
+for the key, with no redirect.
+
+```sh
+curl -fsS https://uruk.page/sitemap.xml | grep -c '<lastmod>'
+curl -I "https://uruk.page/${INDEXNOW_KEY}.txt"
+```
+
+Run the full check from the release checkout with `curl`, `xmllint`, OpenSSL, the production `dist/`
 and the same `INDEXNOW_KEY` exported in your shell. Every canonical page and
 file must return HTTP 200 directly. Expect **77 URLs and 77 dates** at launch.
 The check counts XML elements, so it also works on a minified sitemap.
@@ -101,6 +124,12 @@ done
 check_url /robots.txt text/plain
 check_url /sitemap.xml application/xml text/xml
 check_url /social/074.jpg image/jpeg
+curl -qfsS "$site/results/074/" -o "$tmp/result.html"
+card=$(grep -Eo 'https://uruk\.page/social/074\.jpg\?v=[0-9a-f]{8}' "$tmp/result.html" | head -n 1)
+test -n "$card"
+check_url "${card#"$site"}" image/jpeg
+curl -qfsS "$card" -o "$tmp/074.jpg"
+test "${card##*=}" = "$(openssl dgst -sha256 -r "$tmp/074.jpg" | cut -c 1-8)"
 check_url "/${INDEXNOW_KEY}.txt" text/plain
 curl -qfsS "$site/${INDEXNOW_KEY}.txt" -o "$tmp/key"
 printf '%s' "$INDEXNOW_KEY" | cmp - "$tmp/key"

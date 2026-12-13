@@ -1,7 +1,8 @@
 import { pageDates } from '../content/dates';
 import { paperBase, type ResultEntry } from '../content/results';
 import { approvalScope } from '../content/review-status';
-import { canonical, origin, resultTitle, staticPages } from './site';
+import { canonical, resultTitle, staticPages } from './site';
+import { socialImage } from './social/image';
 
 export type SitePage =
   | { kind: 'home' | 'about' | 'how-we-check' | '404' }
@@ -55,7 +56,7 @@ function itemList(entries: readonly ResultEntry[]) {
   return { '@type': 'ItemList', itemListElement };
 }
 
-export function metadata(page: SitePage) {
+export async function metadata(page: SitePage) {
   if (page.kind === '404') return { title: 'Page not found · Uruk' };
 
   const article = page.kind === 'article' ? page.data : undefined;
@@ -66,7 +67,7 @@ export function metadata(page: SitePage) {
 
   const { title, description, headline, path, slug } = info;
   const url = canonical(path);
-  const image = `${origin}/social/${slug}.jpg`;
+  const { url: image } = await socialImage(article ?? info);
   const imageAlt = article
     ? ['Uruk', 'Trench ' + slug, article.topic, article.status, approvalScope(slug, article.status)].filter(Boolean).join(' · ')
     : `Uruk · ${headline}`;

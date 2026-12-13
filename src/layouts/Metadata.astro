@@ -6,7 +6,7 @@ interface Props {
 }
 
 const { page } = Astro.props;
-const meta = metadata(page);
+const meta = await metadata(page);
 const google = process.env.GOOGLE_SITE_VERIFICATION?.trim();
 const bing = process.env.BING_SITE_VERIFICATION?.trim();
 const yandex = process.env.YANDEX_SITE_VERIFICATION?.trim();
