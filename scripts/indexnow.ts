@@ -66,7 +66,9 @@ async function submit(changes: ReturnType<typeof changedResults>) {
   const request = (url: string, method = 'GET') => fetch(url, { method, redirect: 'error', signal: AbortSignal.timeout(15000) });
   const verification = await request(`${origin}/${key}.txt`);
 
-  if (verification.status !== 200 || (await verification.text()).trim() !== key) {
+  const mime = verification.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
+
+  if (verification.status !== 200 || mime !== 'text/plain' || await verification.text() !== key) {
     throw new Error('IndexNow key is missing or incorrect on uruk.page.');
   }
 

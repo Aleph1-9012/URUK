@@ -11,6 +11,7 @@ import { result } from '../src/content/schema';
 import { indexNowKey } from '../src/lib/indexnow';
 
 const site = 'https://uruk.page';
+const requireDates = process.argv.includes('--require-dates');
 const dist = 'dist';
 const files = await readdir(dist, { recursive: true, withFileTypes: true });
 const assets = files.filter((file) => file.isFile());
@@ -44,6 +45,7 @@ for (const entry of Array.from(xml.getElementsByTagName('url'))) {
   const lastmod = entry.getElementsByTagName('lastmod')[0]?.textContent ?? undefined;
 
   assert.ok(loc && !dates.has(loc), `Missing or duplicate URL: ${loc}`);
+  if (requireDates) assert.ok(lastmod, `Missing lastmod for ${loc}`);
   if (lastmod !== undefined) z.iso.datetime().parse(lastmod);
 
   dates.set(loc, lastmod);
@@ -223,6 +225,7 @@ async function checkPage(path: string) {
   assert.equal(page.dateModified, expected.modified);
 
   if (article) {
+    if (requireDates) assert.ok(page.datePublished, `Missing datePublished for ${url}`);
     assert.equal(page['@type'], 'Article');
     assert.equal(page.headline, text(tags('h1')[0]!));
     assert.equal(page.datePublished, expected.published);
@@ -264,4 +267,6 @@ for (const path of paths) {
   }
 }
 
-console.log(`Checked ${paths.length} public URLs, ${articles.size} articles, ${images.size} social images and ${assets.length} static files (largest ${largest} bytes).`);
+const dated = [...dates.values()].filter(Boolean).length;
+
+console.log(`Checked ${paths.length} public URLs (${dated} dated), ${articles.size} articles, ${images.size} social images and ${assets.length} static files (largest ${largest} bytes).`);
