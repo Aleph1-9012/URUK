@@ -845,6 +845,13 @@ async function checkVoyage(browser: Browser, origin: string): Promise<void> {
     assert.equal(await textInPlace(anchored), true);
     await anchored.close();
 
+    const blocked = await context.newPage();
+
+    await blocked.route('**/*', (route) => route.request().resourceType() === 'script' ? route.abort() : route.continue());
+    await blocked.goto(origin, { waitUntil: 'domcontentloaded' });
+    assert.equal(await textInPlace(blocked), true, 'The homepage is readable immediately if the voyage script fails.');
+    await blocked.close();
+
     // Headless Chromium keeps all tabs visible, even when another tab has focus.
     const background = await context.newPage();
 

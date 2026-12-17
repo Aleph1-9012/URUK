@@ -129,5 +129,5 @@ export async function checkConeArrival(browser: Browser, origin: string) {
     const voyageEnd = await page.evaluate(() => performance.getEntriesByName('check:voyage-end')[0]?.startTime);
     assert.ok(voyageEnd && (await arrivalScripts(page, 'fetch')).every(entry => entry.start > voyageEnd));
   } finally { await page.close(); }
-  console.log('Checked four cone pack selections, the idle timeout, Save-Data, and warming after the first home voyage.');
+  console.log('Checked four cone pack selections, the idle timeout, Save-Data, and warming after the home voyage.');
 }

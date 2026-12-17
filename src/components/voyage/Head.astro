@@ -12,17 +12,21 @@
     // Establish the river scene before the hero can paint.
     root.dataset.voyageStage = 'waiting';
 
-    // Until the voyage script takes over, any input or a slow script gives the page back at once.
+    const events = new AbortController();
+    const timeout = window.setTimeout(giveBack, 4000);
+
     function giveBack() {
+      window.clearTimeout(timeout);
+      events.abort();
+
       if (root.dataset.voyageStage === 'waiting') delete root.dataset.voyageStage;
     }
 
-    window.setTimeout(giveBack, 4000);
-    for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart']) {
-      window.addEventListener(type, giveBack, { capture: true, passive: true });
+    for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'pagehide']) {
+      window.addEventListener(type, giveBack, { capture: true, passive: true, signal: events.signal });
     }
-    window.addEventListener('pageshow', (event) => {
-      if (event.persisted) giveBack();
-    });
+
+    // By now the deferred module has taken over or failed. Either way, retire the startup listeners.
+    document.addEventListener('DOMContentLoaded', giveBack, { signal: events.signal });
   })();
 </script>
