@@ -1,24 +1,13 @@
----
-// The voyage plays only on a reader's first visit to the home page in this browser, the dev server included.
----
-
 <script is:inline>
   (() => {
     const root = document.documentElement;
-    const seenKey = 'uruk:voyage-seen';
+    const navigation = performance.getEntriesByType('navigation')[0];
 
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    if (performance.getEntriesByType('navigation')[0]?.type === 'back_forward') return;
-    if (location.hash) return;
+    if (location.hash || navigation?.type === 'back_forward' || navigation?.type === 'reload') return;
 
-    try {
-      if (localStorage.getItem(seenKey)) return;
-
-      // Marked before it plays, so a voyage cut short by input still counts as the one time.
-      localStorage.setItem(seenKey, '1');
-    } catch {
-      return;
-    }
+    // Give internal links their own page transition. Fresh arrivals can sail on every visit.
+    if (root.dataset.coneStage || (document.referrer && new URL(document.referrer).origin === location.origin)) return;
 
     // Establish the river scene before the hero can paint.
     root.dataset.voyageStage = 'waiting';

@@ -14,7 +14,7 @@ const SETTLE = 1100;
 const OVERSHOOT = 0.024;
 const OFFSTAGE_MARGIN = 12;
 const IMAGE_WAIT = 2500;
-const ENDING_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll', 'resize', 'pagehide'] as const;
+const ENDING_EVENTS = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll', 'pagehide'] as const;
 /** Once the name reaches the top of its rise, the text is typed line by line, each this long after the one before. */
 const LINE_STAGGER = 100;
 
@@ -103,6 +103,8 @@ class UrukVoyageElement extends HTMLElement {
 
     for (const type of ENDING_EVENTS) window.removeEventListener(type, this.end, true);
 
+    window.removeEventListener('resize', this.end);
+    document.removeEventListener('visibilitychange', this.start);
     this.motion.removeEventListener('change', this.end);
     delete document.documentElement.dataset.voyageStage;
   };
@@ -114,18 +116,24 @@ class UrukVoyageElement extends HTMLElement {
 
     root.dataset.voyageStage = 'loading';
 
-    if (this.motion.matches || document.hidden || location.hash || window.scrollY > 0) {
+    for (const type of ENDING_EVENTS) window.addEventListener(type, this.end, { capture: true, passive: true });
+
+    this.motion.addEventListener('change', this.end);
+
+    // A link opened in a background tab should start when the reader reaches it.
+    if (document.hidden) document.addEventListener('visibilitychange', this.start, { once: true });
+    else this.start();
+  }
+
+  private readonly start = (): void => {
+    if (this.motion.matches || location.hash || window.scrollY > 0) {
       this.end();
       return;
     }
 
     this.deadline = window.setTimeout(this.end, IMAGE_WAIT);
-
-    for (const type of ENDING_EVENTS) window.addEventListener(type, this.end, { capture: true, passive: true });
-
-    this.motion.addEventListener('change', this.end);
     void this.play().catch(this.end);
-  }
+  };
 
   disconnectedCallback(): void {
     this.end();
@@ -152,6 +160,8 @@ class UrukVoyageElement extends HTMLElement {
 
     if (this.ended) return;
 
+    // Only a resize after we measure the scene invalidates its geometry.
+    window.addEventListener('resize', this.end);
     const water = this.getBoundingClientRect();
     const plateRest = plate.getBoundingClientRect();
     const logoRest = logo.getBoundingClientRect();

@@ -818,38 +818,50 @@ async function checkVoyage(browser: Browser, origin: string): Promise<void> {
     assert.equal(await textInPlace(page), true);
     assert.equal(await page.locator('uruk-voyage').isVisible(), false);
 
-    // Only on the first visit: not on a reload, not in another tab, and never when coming back.
+    // Readers who visited before this change still have the old permanent mark.
+    await page.evaluate(() => localStorage.setItem('uruk:voyage-seen', '1'));
     await page.reload();
     assert.equal(await html.getAttribute('data-voyage-log'), null);
-    const second = await context.newPage();
+    assert.equal(await textInPlace(page), true);
 
-    await second.goto(origin);
-    assert.equal(await second.locator('html').getAttribute('data-voyage-log'), null);
-    assert.equal(await textInPlace(second), true);
     await page.goto(`${origin}/about/`);
-    await page.evaluate(() => localStorage.clear());
     await page.goBack({ waitUntil: 'commit' });
     assert.equal(await html.getAttribute('data-voyage-log'), null);
     assert.equal(await textInPlace(page), true);
 
-    // A browser that has never seen the voyage plays it again, so each case below starts without the mark.
-    const forget = () => page.evaluate(() => localStorage.clear());
-
-    // Any input gives the page back at once.
+    // A new opening plays again. Any input gives the page back at once.
     const tab = await context.newPage();
 
-    await forget();
     await tab.goto(origin);
     await tab.waitForFunction(() => document.documentElement.dataset.voyageStage === 'sailing');
     await tab.keyboard.press('Shift');
     assert.equal(await tab.locator('html').getAttribute('data-voyage-stage'), null);
     assert.equal(await textInPlace(tab), true);
 
+    const anchored = await context.newPage();
+
+    await anchored.goto(`${origin}/#main`);
+    assert.equal(await anchored.locator('html').getAttribute('data-voyage-log'), null);
+    assert.equal(await textInPlace(anchored), true);
+    await anchored.close();
+
+    // Headless Chromium keeps all tabs visible, even when another tab has focus.
+    const background = await context.newPage();
+
+    await background.addInitScript(() => Object.defineProperty(document, 'hidden', { configurable: true, value: true }));
+    await background.goto(origin);
+    assert.equal(await background.locator('html').getAttribute('data-voyage-stage'), 'loading');
+    await background.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: false });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await background.waitForFunction(() => document.documentElement.dataset.voyageStage === 'sailing');
+    await background.close();
+
     // Also while the intro is half typed, with no later frame clipping it again.
     const typing = await context.newPage();
 
-    await forget();
-    await typing.goto(origin);
+    await typing.goto(origin, { referer: 'https://example.org/' });
     await typing.waitForFunction(() => document.documentElement.dataset.voyageStage === 'rising'
       && getComputedStyle(document.querySelector('.hero__intro') ?? document.body).clipPath.startsWith('polygon('));
     await typing.keyboard.press('Shift');
@@ -860,7 +872,6 @@ async function checkVoyage(browser: Browser, origin: string): Promise<void> {
     const still = await context.newPage();
 
     await still.emulateMedia({ reducedMotion: 'reduce' });
-    await forget();
     await still.goto(origin);
     assert.equal(await still.locator('html').getAttribute('data-voyage-log'), null);
     assert.equal(await textInPlace(still), true);
@@ -1067,7 +1078,7 @@ await withSiteBrowser(async (browser, origin) => {
     await playback.close();
   }
 
-  console.log(`Checked initial font/film layout stability, each motion mode's first visible frame and the script-free transcript, the phone roll's downward opening, delayed and failed film calculations, the home voyage's boat pass, engraving and typed text, first-visit-only play and early exits, all ${routes.length} narrated films in ${filmCount} sessions, playback pauses, standard-map worker/reconnect behavior, stable Dig rows, search/filter, the counted results transition, and back-to-top navigation and wheel rotation.`);
+  console.log(`Checked initial font/film layout stability, each motion mode's first visible frame and the script-free transcript, the phone roll's downward opening, delayed and failed film calculations, the home voyage's boat pass, engraving and typed text, fresh openings, background tabs and early exits, all ${routes.length} narrated films in ${filmCount} sessions, playback pauses, standard-map worker/reconnect behavior, stable Dig rows, search/filter, the counted results transition, and back-to-top navigation and wheel rotation.`);
 });
 
 await withSiteBrowser(async (browser, origin) => {

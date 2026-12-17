@@ -40,7 +40,7 @@ export async function checkPageNavigation(browser: Browser, origin: string) {
           if (stage) console.debug('navigation-stage ' + name + '/' + stage);
         }
       });
-      observe.observe(document, { subtree: true, attributes: true, attributeFilter: ['data-count-stage','data-cone-stage'] });
+      observe.observe(document, { subtree: true, attributes: true, attributeFilter: ['data-count-stage','data-cone-stage','data-voyage-stage'] });
       window.addEventListener('pageshow', event => { if (event.persisted) document.documentElement.dataset.restoredForCheck = 'true'; });
     });
 
@@ -53,7 +53,6 @@ export async function checkPageNavigation(browser: Browser, origin: string) {
     ] as const;
     for (const [from, to, owner] of journeys) {
       await page.goto(origin + from);
-      await page.evaluate(() => localStorage.setItem('uruk:voyage-seen','1'));
       await waitForWall(page);
       stages.length = 0;
       await follow(page, to);
@@ -92,12 +91,11 @@ export async function checkPageNavigation(browser: Browser, origin: string) {
     });
     assert.ok(guards.length === 11 && guards.every(prevented => !prevented));
 
-    await page.evaluate(() => localStorage.removeItem('uruk:voyage-seen'));
     stages.length = 0;
     await follow(page, '/');
     await page.waitForFunction(() => !document.documentElement.dataset.coneStage);
     assert.ok(stages.includes('data-cone-stage/opening'));
-    assert.equal(await page.evaluate(() => localStorage.getItem('uruk:voyage-seen')), '1');
+    assert.ok(stages.every(stage => stage.startsWith('data-cone-stage/')), 'Returning home uses only the wall transition.');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(origin + '/about/');
     stages.length = 0;
